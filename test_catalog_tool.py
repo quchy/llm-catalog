@@ -41,7 +41,8 @@ class GroupedTablesTest(unittest.TestCase):
                     for r in quality:
                         unit = r["unit"]
                         score = str(r["value"]) + (unit if unit.startswith("%") else " " + unit)
-                        expected.append(f"[{r['metric']} {score}]({r['source']})")
+                        definition = f"benchmarks.md#benchmark-{r['benchmark_id']}"
+                        expected.append(f"[{r['metric']}]({definition}) [{score}]({r['source']})")
                     self.assertEqual(benchmarks.split("<br>"), expected or ["No benchmark data"])
                     for kind in ("output_throughput", "time_to_first_token", "relative_speed"):
                         match = next((r for r in results if r["kind"] == kind), None)
@@ -52,6 +53,39 @@ class GroupedTablesTest(unittest.TestCase):
                             break
                     else:
                         self.assertEqual(speed, "No speed data")
+
+    def test_benchmark_definitions_and_profile_links(self):
+        catalog = json.loads((HERE / "catalog.json").read_text(encoding="utf-8"))
+        definitions = catalog["benchmarks"]
+        guide_file = catalog["benchmark_guide"]
+        guide = (HERE / guide_file).read_text(encoding="utf-8")
+        readme = (HERE / "README.md").read_text(encoding="utf-8")
+        sections = re.split(r'<a name="benchmark-([a-z0-9-]+)"></a>', guide)
+        keys = sections[1::2]
+        self.assertCountEqual(keys, definitions.keys())
+        entries = dict(zip(keys, sections[2::2]))
+        for key, definition in definitions.items():
+            with self.subTest(benchmark=key):
+                entry = entries[key]
+                for field in ("name", "purpose", "measurement", "strength", "limitation"):
+                    self.assertIn(definition[field], entry)
+                for source in definition["sources"].values():
+                    self.assertIn(f"]({source})", entry)
+                self.assertIn(f"](#benchmark-{key})", sections[0])
+
+        for model in catalog["models"]:
+            anchor = "model-" + model["id"]
+            profile = readme.split(f'<a name="{anchor}"></a>', 1)[1].split("</details>", 1)[0]
+            for result in model["performance"]:
+                if result["kind"] != "quality":
+                    continue
+                key = result["benchmark_id"]
+                with self.subTest(model=model["name"], benchmark=key):
+                    label = f"[{result['metric']}]({guide_file}#benchmark-{key})"
+                    line, = [line for line in profile.splitlines() if label in line]
+                    self.assertIn(definitions[key]["purpose"], line)
+                    self.assertIn(f"[Evidence]({result['source']})", line)
+                    self.assertIn(f"[{model['name']}](README.md#{anchor})", entries[key])
 
     def test_relative_speed_bounds_and_latency_fallback(self):
         relative = dict(kind="relative_speed", unit="× upper bound", value=2.5,

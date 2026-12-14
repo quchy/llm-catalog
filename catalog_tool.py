@@ -50,6 +50,16 @@ MEMORY_BASES = {
     "published_guidance": "guidance",
     "documented_fit": "documented fit",
 }
+BENCHMARK_GUIDE = "benchmarks.md"
+BENCHMARK_BEGIN = "<!-- BEGIN BENCHMARK GUIDE -->"
+BENCHMARK_END = "<!-- END BENCHMARK GUIDE -->"
+BENCHMARK_GROUPS = {
+    "coding": "Coding and tool use",
+    "vision": "Vision and documents",
+    "reasoning": "Mathematics, science, and general knowledge",
+    "language": "Instructions, long context, and languages",
+    "workflows": "Application workflows",
+}
 LOCAL_GUIDE = "local-runtimes.md"
 LOCAL_BEGIN = "<!-- BEGIN LOCAL MODEL TABLE -->"
 LOCAL_END = "<!-- END LOCAL MODEL TABLE -->"
@@ -197,7 +207,7 @@ def validate_sources(model):
     require(api_ids == {(r["provider"], r["service"], r["model_id"]) for r in model["routes"]}, "API source mismatch")
 
 
-def validate_record(model, edition, policy):
+def validate_record(model, edition, policy, benchmarks):
     strings(model, "id name developer description strength limitation context_note performance_note")
     require(re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", model["id"]), "Invalid catalog ID")
     require(model["group"] in GROUPS, "Unknown primary group")
@@ -256,7 +266,10 @@ def validate_record(model, edition, policy):
     require(isinstance(model["performance"], list), "Invalid benchmark list")
     for result in model["performance"]:
         strings(result, "metric unit conditions kind")
-        if result["kind"] != "quality":
+        if result["kind"] == "quality":
+            require(result.get("benchmark_id") in benchmarks, "Quality score needs a benchmark definition")
+        else:
+            require("benchmark_id" not in result, "Speed measurement references a quality benchmark")
             require(result["kind"] in SPEED_FORMATS, "Unknown performance measurement kind")
             require(result["unit"] in SPEED_FORMATS[result["kind"]], "Invalid speed measurement unit")
             strings(result, "speed_context")
@@ -269,13 +282,25 @@ def validate(catalog):
     edition = date.fromisoformat(catalog["as_of"])
     require(catalog["schema_version"] == 1, "Unsupported schema")
     require(catalog["local_runtime_guide"] == LOCAL_GUIDE, "Local runtime guide path disagrees with generator")
+    require(catalog["benchmark_guide"] == BENCHMARK_GUIDE, "Benchmark guide path disagrees with generator")
+    benchmarks = catalog["benchmarks"]
+    require(isinstance(benchmarks, dict) and benchmarks, "Missing benchmark definitions")
+    for key, definition in benchmarks.items():
+        require(re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", key), f"Invalid benchmark ID: {key}")
+        strings(definition, "name purpose measurement strength limitation")
+        require(definition["group"] in BENCHMARK_GROUPS, f"Unknown benchmark group for {key}")
+        sources = definition["sources"]
+        require(isinstance(sources, dict) and sources, f"Missing methodology source for {key}")
+        for label, link in sources.items():
+            require(label.strip(), f"Empty source label for {key}")
+            url(link)
     validate_cost_policy(catalog["cost_policy"])
     models = catalog["models"]
     require(len(models) == catalog["release_count"], "Release count does not match records")
     ids, route_ids, weights_ids, releases = set(), set(), set(), set()
     for model in models:
         try:
-            validate_record(model, edition, catalog["cost_policy"])
+            validate_record(model, edition, catalog["cost_policy"], benchmarks)
             model_id = model["id"]
             release = model["developer"].casefold(), model["name"].casefold()
             require(model_id not in ids and release not in releases, "Duplicate release or catalog ID")
@@ -406,7 +431,11 @@ def ollama_local_profile(entry):
     return f"{summary} [Ollama tag]({entry['url']})"
 
 
-def profile(m):
+def benchmark_link(result):
+    return f"[{result['metric']}]({BENCHMARK_GUIDE}#benchmark-{result['benchmark_id']})"
+
+
+def profile(m, benchmarks):
     # These details come from the same record as the comparison row.
     lines = ["", f'<a name="{model_anchor(m)}"></a>', "", "<details>",
              f"<summary>{escape(m['name'])} — release details</summary>", "",
@@ -445,7 +474,13 @@ def profile(m):
         lines.append("- **Run locally:** No downloadable weights documented for this release.")
     for b in m["performance"]:
         kind = "Source-reported" if b["evidence"] == "source_reported" else "Q Solutions measurement"
-        lines.append(f"- **{kind} — {b['metric']}:** {b['value']:g} {b['unit']}. {b['conditions']} [Evidence]({b['source']})")
+        metric = b["metric"]
+        purpose = ""
+        if b["kind"] == "quality":
+            metric = benchmark_link(b)
+            purpose = benchmarks[b["benchmark_id"]]["purpose"] + " "
+        lines.append(f"- **{kind} — {metric}:** {b['value']:g} {b['unit']}. "
+                     f"{purpose}{b['conditions']} [Evidence]({b['source']})")
     lines.extend([f"- **Interpreting performance:** {m['performance_note']}",
                   f"- **Risks:** {' '.join(m['risks'])}",
                   f"- **Security and data handling:** {' '.join(m['security'])}"])
@@ -474,7 +509,7 @@ def brief_benchmarks(performance):
     for result in quality[:2]:
         unit = result["unit"]
         score = f"{result['value']}{'' if unit.startswith('%') else ' '}{unit}"
-        links.append(f"[{result['metric']} {score}]({result['source']})")
+        links.append(f"{benchmark_link(result)} [{score}]({result['source']})")
     return "<br>".join(links) or "No benchmark data"
 
 
@@ -512,12 +547,14 @@ def summary_rows(models):
     return lines
 
 
-def tables(models):
+def tables(models, benchmarks):
     lines = [BEGIN, *summary_rows(models), "", "[Back to contents](#contents)", "", "## Grouped comparisons", ""]
     for title in GROUPS.values():
         anchor = re.sub(r"[^a-z0-9 -]", "", title.lower()).replace(" ", "-")
         lines.append(f"- [{title}](#{anchor})")
-    lines.extend(["", "Each row links up to two quality scores in catalog order. Compare scores from the same "
+    lines.extend(["", "Each row shows up to two quality scores in catalog order. Select a benchmark name for "
+                  "its definition, strengths, and limitations, or select the score for the original result. "
+                  "Compare scores from the same "
                   "benchmark and version. Speed shows output tokens per second when available, followed in "
                   "priority by time to first token and relative speedups. Cost covers the [same 1,000 requests]"
                   "(#expected-cost) as the overview. The speed measurement and price can use different providers "
@@ -534,9 +571,39 @@ def tables(models):
                    brief_speed(m["performance"]), overall_cost(m["routes"]))
             lines.append("| " + " | ".join(table_cell(cell) for cell in row) + " |")
         for m in members:
-            lines.extend(profile(m))
+            lines.extend(profile(m, benchmarks))
         lines.extend(["", "[Back to task groups](#grouped-comparisons) · [Contents](#contents)"])
     return "\n".join([*lines, "", END])
+
+
+def benchmark_guide(benchmarks, models):
+    model_links = {key: [] for key in benchmarks}
+    for model in models:
+        keys = {r["benchmark_id"] for r in model["performance"] if r["kind"] == "quality"}
+        for key in keys:
+            model_links[key].append(f"[{model['name']}](README.md#{model_anchor(model)})")
+
+    lines = [BENCHMARK_BEGIN, "", "## Find a benchmark", "",
+             "| Task | Benchmarks |", "| --- | --- |"]
+    sections = []
+    for group, title in BENCHMARK_GROUPS.items():
+        members = sorted(((key, b) for key, b in benchmarks.items() if b["group"] == group),
+                         key=lambda item: item[1]["name"].casefold())
+        if not members:
+            continue
+        links = [f"[{b['name']}](#benchmark-{key})" for key, b in members]
+        lines.append(f"| [{title}](#group-{group}) | {' · '.join(links)} |")
+        sections.extend(["", f'<a name="group-{group}"></a>', "", f"## {title}"])
+        for key, b in members:
+            sources = " · ".join(f"[{label}]({link})" for label, link in b["sources"].items())
+            sections.extend(["", f'<a name="benchmark-{key}"></a>', "", f"### {b['name']}", "",
+                             b["purpose"], "", f"- **Scoring.** {b['measurement']}",
+                             f"- **Strength.** {b['strength']}", f"- **Limitation.** {b['limitation']}",
+                             f"- **Sources.** {sources}"])
+            if model_links[key]:
+                sections.extend(["", "**Catalog results** · " + " · ".join(sorted(model_links[key]))])
+        sections.extend(["", "[Back to benchmark index](#find-a-benchmark)"])
+    return "\n".join([*lines, *sections, "", BENCHMARK_END])
 
 
 def local_tables(models):
@@ -568,7 +635,7 @@ def refresh_tables(path, begin, end, rows, write):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--write-tables", action="store_true", help="Refresh the generated catalog and local-runtime tables")
+    parser.add_argument("--write-tables", action="store_true", help="Refresh the generated catalog, benchmark guide and local-runtime tables")
     parser.add_argument("--group", choices=GROUPS)
     parser.add_argument("--tag", help="Exact secondary task tag")
     parser.add_argument("--access", choices=ACCESS)
@@ -586,7 +653,9 @@ def main():
     validate(catalog)
     models = catalog["models"]
     filter_checks(models)
-    refresh_tables(HERE / "README.md", BEGIN, END, tables(models), args.write_tables)
+    refresh_tables(HERE / "README.md", BEGIN, END, tables(models, catalog["benchmarks"]), args.write_tables)
+    refresh_tables(HERE / BENCHMARK_GUIDE, BENCHMARK_BEGIN, BENCHMARK_END,
+                   benchmark_guide(catalog["benchmarks"], models), args.write_tables)
     refresh_tables(HERE / LOCAL_GUIDE, LOCAL_BEGIN, LOCAL_END, local_tables(models), args.write_tables)
 
     if any(v is not None for v in (args.group, args.tag, args.access, args.provider, args.source, args.min_context_tokens, args.max_vram_gb)):
@@ -595,7 +664,8 @@ def main():
                                                       min_context=args.min_context_tokens, max_vram=args.max_vram_gb)]
         print(json.dumps(selected))
     else:
-        print(f"Checked {len(models)} releases, {len(GROUPS)} groups, access filters and generated tables.")
+        print(f"Checked {len(models)} releases, {len(GROUPS)} task groups, {len(catalog['benchmarks'])} "
+              "benchmark definitions, access filters and generated guides.")
 
 
 if __name__ == "__main__":

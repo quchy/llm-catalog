@@ -16,6 +16,7 @@ Start with the model's exact checkpoint or packaged build. Hugging Face Hub dist
 - [Check the fit](#check-the-fit)
 - [Locally runnable models](#locally-runnable-models)
 - [Catalog overview](README.md#at-a-glance)
+- [Benchmark guide](benchmarks.md)
 
 ## Choose a runtime
 

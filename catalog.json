@@ -32,6 +32,368 @@
       }
     ]
   },
+  "benchmark_guide": "benchmarks.md",
+  "benchmarks": {
+    "aa-3d": {
+      "name": "Artificial Analysis AA-3D",
+      "group": "workflows",
+      "purpose": "Tests whether a model can build a usable interactive 3D scene from a written brief.",
+      "measurement": "Blind comparisons between pairs of browser experiences produce a relative Elo rating.",
+      "strength": "Human votes can capture visual quality and interactivity that executable tests miss.",
+      "limitation": "Ratings depend on voter preferences and the pool of opponents. Elo cannot be read as a percentage of tasks completed.",
+      "sources": {
+        "AA-3D methodology": "https://artificialanalysis.ai/methodology/aa-3d"
+      }
+    },
+    "aa-coding-agent-index": {
+      "name": "Artificial Analysis Coding Agent Index",
+      "group": "coding",
+      "purpose": "Compares coding agents across several repository and terminal evaluations.",
+      "measurement": "Combines component benchmark scores into one index for a particular model and agent harness. The component suite changes between editions.",
+      "strength": "Summarizes several kinds of engineering work in one screening metric.",
+      "limitation": "An aggregate can hide a weak component. Check the index edition behind a release score before comparing it with the current leaderboard.",
+      "sources": {
+        "Index methodology": "https://artificialanalysis.ai/methodology/coding-agents-benchmarking"
+      }
+    },
+    "aa-long-context-reasoning": {
+      "name": "AA Long Context Reasoning",
+      "group": "language",
+      "purpose": "Tests questions that require combining evidence from across long documents.",
+      "measurement": "An answer matcher checks the response against a reference. The Mistral release reports the aggregate on a 0–1 scale.",
+      "strength": "Helps distinguish multi-step use of distant evidence from simple retrieval.",
+      "limitation": "The document mix, context length, matcher, and benchmark revision limit transfer to a different workload.",
+      "sources": {
+        "Benchmark methodology": "https://artificialanalysis.ai/evaluations/artificial-analysis-long-context-reasoning"
+      }
+    },
+    "aime-2025": {
+      "name": "AIME 2025",
+      "group": "reasoning",
+      "purpose": "Tests multi-step mathematical problem solving using the 2025 American Invitational Mathematics Examination.",
+      "measurement": "Percentage of problems for which the submitted integer matches the answer key. Check how the publisher samples and aggregates attempts.",
+      "strength": "A single numeric answer makes grading objective across models.",
+      "limitation": "The annual set is small. A correct integer earns credit even when the explanation is wrong, and tool use can change the score.",
+      "sources": {
+        "Competition organizer": "https://maa.org/news/aime-thresholds-are-available/",
+        "Example scoring setup": "https://arxiv.org/html/2508.10925v1"
+      }
+    },
+    "bfcl-v3": {
+      "name": "BFCL v3",
+      "group": "coding",
+      "purpose": "Tests whether a model chooses suitable functions and arguments and can carry out multi-turn tool calls.",
+      "measurement": "Scores calls against task-specific checks, including arguments and, in multi-turn tasks, expected state changes and response paths.",
+      "strength": "Reproducible state checks catch tool calls that look plausible but fail to complete the task.",
+      "limitation": "Simulated APIs cover a limited set of behaviors. A high score gives little evidence about handling real permissions or outages.",
+      "sources": {
+        "Berkeley v3 methodology": "https://gorilla.cs.berkeley.edu/blogs/13_bfcl_v3_multi_turn.html"
+      }
+    },
+    "chartography": {
+      "name": "Chartography",
+      "group": "vision",
+      "purpose": "Tests a model’s ability to interpret specialized charts used by professionals in fields such as medicine and engineering.",
+      "measurement": "Mean pass@1 on expert-written questions about 100 charts, scored against reference answers and their accepted tolerances.",
+      "strength": "Unusual axes, geometries, and domain conventions reveal mistakes that simple bar charts rarely expose.",
+      "limitation": "The set is small and tool access can change results. Check whether the scored run used visual tools.",
+      "sources": {
+        "Benchmark paper": "https://arxiv.org/abs/2608.10677"
+      }
+    },
+    "chartqa": {
+      "name": "ChartQA",
+      "group": "vision",
+      "purpose": "Tests questions that require reading chart values, comparing categories, or performing arithmetic.",
+      "measurement": "Relaxed accuracy counts correct answers and accepts numerical predictions within 5% of the reference value.",
+      "strength": "Combines visual reading and calculation, useful when choosing a model for chart questions in reports.",
+      "limitation": "The tolerance can hide costly numerical errors. The mix of human-written and automatically generated questions affects the result.",
+      "sources": {
+        "ChartQA paper": "https://aclanthology.org/2022.findings-acl.177/"
+      }
+    },
+    "charxiv-reasoning": {
+      "name": "CharXiv Reasoning",
+      "group": "vision",
+      "purpose": "Tests questions that require combining information across elements of a scientific figure.",
+      "measurement": "The reasoning split scores whether the answer to each chart question is correct under the evaluator’s grading procedure.",
+      "strength": "Dense published figures expose failures involving axes, legends, panels, and relationships between values.",
+      "limitation": "The results depend on the grading setup and the scientific figure mix. The separate descriptive split tests different skills.",
+      "sources": {
+        "CharXiv benchmark": "https://charxiv.github.io/"
+      }
+    },
+    "deepswe-1-1": {
+      "name": "DeepSWE 1.1",
+      "group": "coding",
+      "purpose": "Tests whether an agent can complete long, multi-step engineering changes in an existing repository.",
+      "measurement": "Version 1.1 grades the committed patch in a clean environment and reports how many tasks pass.",
+      "strength": "Isolated grading checks whether a change survives outside the agent’s working session.",
+      "limitation": "Harness, reasoning budget, and task verifiers influence the pass rate. Match them when comparing scores labeled 1.1 or v1.1.",
+      "sources": {
+        "Version 1.1 grading methodology": "https://deepswe.datacurve.ai/blog/deepswe-v1-1"
+      }
+    },
+    "docvqa": {
+      "name": "DocVQA",
+      "group": "vision",
+      "purpose": "Tests whether a model can locate a short answer on a document page, for example a value beside a field label.",
+      "measurement": "The standard metric, Average Normalized Levenshtein Similarity (ANLS), gives partial credit for small character-level differences from an accepted answer.",
+      "strength": "Exercises both text recognition and the page layout needed to associate a value with its label.",
+      "limitation": "A one-digit error can earn partial credit even when it makes an invoice amount wrong. The single-page task gives little evidence about multi-page synthesis.",
+      "sources": {
+        "DocVQA paper": "https://arxiv.org/abs/2007.00398"
+      }
+    },
+    "finworkbench-finch": {
+      "name": "FinWorkBench (Finch)",
+      "group": "workflows",
+      "purpose": "Tests finance and accounting workflows that require producing or editing deliverables across spreadsheets and supporting files.",
+      "measurement": "The benchmark evaluates whether workflow outputs pass the required checks, using human or automated judging.",
+      "strength": "Realistic multi-file deliverables exercise calculation, data handling, and reporting together.",
+      "limitation": "Tool access and the judge influence the pass rate. The model announcement gives limited detail about those settings.",
+      "sources": {
+        "Benchmark paper": "https://arxiv.org/abs/2512.13168",
+        "Evaluation harness": "https://github.com/FinWorkBench/Finch"
+      }
+    },
+    "frontiercode-2-0": {
+      "name": "FrontierCode 2.0",
+      "group": "coding",
+      "purpose": "Tests whether a coding agent can produce a change an open-source maintainer would merge.",
+      "measurement": "Aggregates task-level tests and weighted rubric checks. Missing a blocking requirement can zero the task.",
+      "strength": "Rewards test quality, appropriate scope, and fit with the repository as well as functional correctness.",
+      "limitation": "Private tasks limit independent reproduction. Harness, reasoning effort, and grading revisions matter.",
+      "sources": {
+        "Cognition methodology": "https://cognition.com/blog/frontier-code-2.0"
+      }
+    },
+    "gpqa-diamond": {
+      "name": "GPQA Diamond",
+      "group": "reasoning",
+      "purpose": "Tests specialist science reasoning on 198 selected graduate-level biology, chemistry, and physics questions.",
+      "measurement": "Percentage of questions where the model selects the correct answer from four choices.",
+      "strength": "Expert-authored questions and plausible distractors test distinctions that matter within each discipline.",
+      "limitation": "The small set and multiple-choice format allow chance successes and give little evidence of experimental reasoning.",
+      "sources": {
+        "Benchmark paper": "https://arxiv.org/html/2311.12022v1"
+      }
+    },
+    "graphwalks": {
+      "name": "GraphWalks",
+      "group": "language",
+      "purpose": "Tests whether a model can follow chains of relationships in a long prompt describing a synthetic directed graph.",
+      "measurement": "The cataloged breadth-first search task asks for nodes at a given depth. Google reports set F1, balancing predicted-node precision and recall over 256k–1M-token prompts.",
+      "strength": "Known solution sets expose multi-hop failures as the input grows.",
+      "limitation": "F1 can reward an incomplete set. Graphs of synthetic identifiers give limited evidence about reading long natural-language documents.",
+      "sources": {
+        "GraphWalks dataset": "https://huggingface.co/datasets/openai/graphwalks",
+        "Google scoring setup": "https://deepmind.google/models/model-cards/gemini-4-neon/"
+      }
+    },
+    "hle": {
+      "name": "Humanity’s Last Exam",
+      "group": "reasoning",
+      "purpose": "Tests whether a model can answer expert-written questions across academic fields, including questions with images.",
+      "measurement": "Percentage of answers graded correct on the selected set.",
+      "strength": "Difficult questions across many disciplines help distinguish candidates for research assistance.",
+      "limitation": "Text-only and multimodal subsets, tool access, and dataset revisions can change the result.",
+      "sources": {
+        "Project and dataset": "https://www.lastexam.ai/"
+      }
+    },
+    "hubspot-crm": {
+      "name": "HubSpot simulated CRM benchmark",
+      "group": "workflows",
+      "purpose": "Tests CRM tasks in simulated HubSpot portals, including deal reporting and identifying stale records.",
+      "measurement": "HubSpot reports a suite percentage averaged over three runs. Its account does not specify the aggregation formula.",
+      "strength": "Ambiguous records exercise judgment in a recognizable business workflow.",
+      "limitation": "The customer’s task mix, sample size, and rubric are undisclosed. Transfer to another CRM requires a local test.",
+      "sources": {
+        "HubSpot’s account in the release notes": "https://www.anthropic.com/claude/haiku"
+      }
+    },
+    "humaneval": {
+      "name": "HumanEval",
+      "group": "coding",
+      "purpose": "Tests whether a model can implement a short Python function from its signature and docstring.",
+      "measurement": "Execution-based pass@k estimates how often at least one of k sampled solutions passes the supplied tests.",
+      "strength": "Objective tests detect functional errors that a text-similarity score would miss.",
+      "limitation": "The small isolated functions omit repository context. Limited tests can accept an incorrect implementation, and changing k changes the score.",
+      "sources": {
+        "Original evaluation paper": "https://openai.com/index/evaluating-large-language-models-trained-on-code/"
+      }
+    },
+    "humaneval-plus": {
+      "name": "HumanEval+",
+      "group": "coding",
+      "purpose": "Tests the same Python functions as HumanEval with EvalPlus’s expanded test inputs.",
+      "measurement": "Pass@k requires a generated solution to satisfy the original and additional tests.",
+      "strength": "Catches edge-case failures that the original suite can miss.",
+      "limitation": "The tasks still cover small functions. Match the benchmark variant and sample count when comparing scores.",
+      "sources": {
+        "EvalPlus project": "https://github.com/evalplus/evalplus"
+      }
+    },
+    "ifeval": {
+      "name": "IFEval",
+      "group": "language",
+      "purpose": "Tests whether a response follows checkable instructions such as including a required term or meeting a length constraint.",
+      "measurement": "Reports the share of individual instructions or whole prompts satisfied under strict or loose checking. Meta averages the four variants in the cataloged result.",
+      "strength": "Deterministic checks make formatting and instruction-following failures easy to reproduce.",
+      "limitation": "A response can satisfy every constraint and still contain false or irrelevant information.",
+      "sources": {
+        "Benchmark paper": "https://arxiv.org/abs/2311.07911",
+        "Meta evaluation table": "https://huggingface.co/meta-llama/Llama-3.2-3B-Instruct"
+      }
+    },
+    "livecodebench-v6": {
+      "name": "LiveCodeBench v6",
+      "group": "coding",
+      "purpose": "Tests code generation on dated competitive-programming problems from the v6 release.",
+      "measurement": "Solutions run against test cases. The pass rate depends on the date window and number of sampled solutions.",
+      "strength": "Problem dates let evaluators select tasks published after a model’s training cutoff.",
+      "limitation": "Contest problems cover a limited part of engineering. A v6 label alone leaves the evaluation window and sampling settings unclear.",
+      "sources": {
+        "Versioned benchmark and harness": "https://github.com/LiveCodeBench/LiveCodeBench#dataset-versions"
+      }
+    },
+    "math-maj-1": {
+      "name": "MATH Maj@1",
+      "group": "reasoning",
+      "purpose": "Tests solutions to competition mathematics problems with a reference final answer.",
+      "measurement": "Mistral reports the share correct on a 0–1 scale under the label Maj@1. There is one sampled answer per problem.",
+      "strength": "Reference answers support consistent scoring across algebra, geometry, and other contest topics.",
+      "limitation": "A final-answer grade gives no partial credit for useful reasoning. The release table gives limited detail on its split and grader.",
+      "sources": {
+        "MATH dataset paper": "https://arxiv.org/abs/2103.03874",
+        "Ministral scoring table": "https://huggingface.co/mistralai/Ministral-3-8B-Instruct-2512"
+      }
+    },
+    "mgsm": {
+      "name": "MGSM",
+      "group": "language",
+      "purpose": "Tests multilingual mathematical reasoning on the same grade-school word problems translated into ten languages.",
+      "measurement": "Accuracy of the final numeric answer in each language, summarized across the evaluated languages.",
+      "strength": "Matched translations help expose weaknesses specific to a language.",
+      "limitation": "Averages hide language gaps. Hungarian is outside the set, and solving word problems gives little evidence about extracting facts from Hungarian journals.",
+      "sources": {
+        "Dataset and languages": "https://github.com/google-research/url-nlp/tree/main/mgsm"
+      }
+    },
+    "mm-mtbench": {
+      "name": "MM MTBench",
+      "group": "vision",
+      "purpose": "Tests open-ended, multi-turn conversations about images, including follow-up instructions.",
+      "measurement": "A model judge rates answers on a 1–10 scale using the image and reference answers.",
+      "strength": "Assesses free-form visual dialogue that short-answer tasks leave out.",
+      "limitation": "The judge, reference responses, and conversation history can influence ratings.",
+      "sources": {
+        "Evaluation dataset": "https://huggingface.co/datasets/mistralai/MM-MT-Bench",
+        "Scoring protocol": "https://arxiv.org/html/2410.07073v2"
+      }
+    },
+    "mmlongbench-doc": {
+      "name": "MMLongBench-Doc",
+      "group": "vision",
+      "purpose": "Tests whether a model can answer questions from text, charts, tables, or layouts in long PDFs, sometimes using evidence from multiple pages.",
+      "measurement": "The original evaluation reports generalized accuracy and F1 using extracted answers. Qwen labels its 57.7 result as a score without specifying the aggregate.",
+      "strength": "Includes cross-page questions and cases where the document lacks enough evidence to answer.",
+      "limitation": "Page preprocessing and answer extraction affect results. Compare the Qwen figure only with scores known to use the same aggregation.",
+      "sources": {
+        "Benchmark paper": "https://arxiv.org/html/2407.01523",
+        "Qwen release table": "https://huggingface.co/Qwen/Qwen3.5-9B"
+      }
+    },
+    "mmlu-pro": {
+      "name": "MMLU-Pro",
+      "group": "reasoning",
+      "purpose": "Tests academic knowledge and reasoning across 14 subjects using multiple-choice questions.",
+      "measurement": "Percentage of correct choices, with up to ten candidate answers per question.",
+      "strength": "Broad coverage and plausible alternatives make it a useful first check across disciplines.",
+      "limitation": "Averages can hide a weak subject. Prompting, examples, and subject weighting affect comparisons.",
+      "sources": {
+        "Benchmark paper": "https://arxiv.org/abs/2406.01574"
+      }
+    },
+    "mmmu-pro": {
+      "name": "MMMU-Pro",
+      "group": "vision",
+      "purpose": "Tests college-level subject questions that require visual evidence across many academic disciplines.",
+      "measurement": "Percentage of correct multiple-choice answers. The benchmark includes standard and vision-only presentations.",
+      "strength": "Filtering questions answerable from text alone makes image comprehension more important.",
+      "limitation": "Answer choices still permit guessing. Match the input format, choice set, and prompting method before comparing scores.",
+      "sources": {
+        "Benchmark paper": "https://arxiv.org/abs/2409.02813"
+      }
+    },
+    "swe-bench-multilingual": {
+      "name": "SWE-bench Multilingual",
+      "group": "coding",
+      "purpose": "Tests issue resolution across nine programming languages in 42 repositories.",
+      "measurement": "Percentage of 300 issues resolved by a patch that passes the task’s tests.",
+      "strength": "Helps evaluate repository repair outside Python using a common task structure.",
+      "limitation": "An aggregate can hide failures in the programming language or build system your team uses.",
+      "sources": {
+        "Multilingual dataset": "https://www.swebench.com/multilingual"
+      }
+    },
+    "swe-bench-pro-public": {
+      "name": "SWE-bench Pro (Public)",
+      "group": "coding",
+      "purpose": "Tests repository-level fixes and features on the public split of Scale’s SWE-bench Pro suite.",
+      "measurement": "Share of tasks where the submitted patch satisfies the task and regression checks.",
+      "strength": "Difficult changes can require coordinating behavior across several files.",
+      "limitation": "Public and commercial splits use different tasks. Check the suite revision and harness before comparing pass rates.",
+      "sources": {
+        "Scale public benchmark": "https://labs.scale.com/leaderboard/swe_bench_pro?tab=public"
+      }
+    },
+    "swe-bench-verified": {
+      "name": "SWE-bench Verified",
+      "group": "coding",
+      "purpose": "Tests an agent’s ability to resolve real issues in Python repositories on a 500-task, human-reviewed subset.",
+      "measurement": "Percentage of issues resolved by a patch that passes the required issue and regression tests.",
+      "strength": "Existing repositories, issue reports, and executable tests exercise realistic repair work.",
+      "limitation": "The public Python tasks represent a narrow slice of engineering. Agent tools and budgets affect resolution rates.",
+      "sources": {
+        "Verified dataset": "https://www.swebench.com/verified"
+      }
+    },
+    "terminal-bench-2-1": {
+      "name": "Terminal-Bench 2.1",
+      "group": "coding",
+      "purpose": "Tests whether an agent can finish multi-step tasks in a terminal environment.",
+      "measurement": "Percentage of tasks that pass their executable verifiers. Version 2.1 revises 28 of the 89 tasks in 2.0.",
+      "strength": "The verifier inspects the resulting environment, so a convincing description alone cannot pass.",
+      "limitation": "Tool access and time limits matter. Use the same task and verifier versions when comparing agents.",
+      "sources": {
+        "Version 2.1 release notes": "https://www.tbench.ai/news/terminal-bench-2-1"
+      }
+    },
+    "terminal-bench-4-1": {
+      "name": "Terminal-Bench 4.1",
+      "group": "coding",
+      "purpose": "Tests agent performance on the 4-series terminal tasks using revised task verifiers.",
+      "measurement": "Percentage of tasks the agent resolves under the 4.1 grading rules.",
+      "strength": "The verifier revisions address cases where earlier checks accepted a wrong result or rejected a valid one.",
+      "limitation": "The 2.1 task set differs. Even for a prior 4.0 run, the saved artifacts may be insufficient to regrade the result.",
+      "sources": {
+        "Version 4.1 release notes": "https://www.tbench.ai/news/terminal-bench-4-1"
+      }
+    },
+    "unity-editor-coding": {
+      "name": "Unity Editor and coding benchmark",
+      "group": "workflows",
+      "purpose": "Tests whether an agent can complete multi-step changes in a Unity project.",
+      "measurement": "Unity reports the percentage of tasks completed and describes reopening projects to check results at runtime.",
+      "strength": "Checking a running project can catch changes that look correct in source code but fail in the editor.",
+      "limitation": "This is a customer evaluation. The published account omits the task set and gives limited detail for independent reproduction.",
+      "sources": {
+        "Unity’s account in the release notes": "https://www.anthropic.com/claude/sonnet"
+      }
+    }
+  },
   "models": [
     {
       "id": "anthropic-claude-fable-5-2",
@@ -362,7 +724,8 @@
           "conditions": "Anthropic's release table reports agentic coding at xhigh effort.",
           "source": "https://www.anthropic.com/claude/fable",
           "evidence": "source_reported",
-          "kind": "quality"
+          "kind": "quality",
+          "benchmark_id": "frontiercode-2-0"
         },
         {
           "metric": "Fast mode output throughput",
@@ -602,7 +965,8 @@
           "conditions": "DeepSeek 0813 publisher comparison, no tools. The same row reports 60.0 with tools.",
           "source": "https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro-0813",
           "evidence": "source_reported",
-          "kind": "quality"
+          "kind": "quality",
+          "benchmark_id": "hle"
         },
         {
           "metric": "Terminal-Bench 2.1",
@@ -611,7 +975,8 @@
           "conditions": "DeepSeek Harness minimal mode, maximum reasoning effort, temperature 1.0 and top-p 0.95 for public coding-agent tasks.",
           "source": "https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro-0813",
           "evidence": "source_reported",
-          "kind": "quality"
+          "kind": "quality",
+          "benchmark_id": "terminal-bench-2-1"
         }
       ],
       "performance_note": "Compare the same harness, sampling and tool allowance. A long reasoning run can increase latency even at a low token rate.",
@@ -734,7 +1099,8 @@
           "conditions": "Microsoft release comparison, Phi-4-reasoning-plus row, open-source Eureka and internal evaluation suite.",
           "source": "https://huggingface.co/microsoft/Phi-4-reasoning-plus",
           "evidence": "source_reported",
-          "kind": "quality"
+          "kind": "quality",
+          "benchmark_id": "aime-2025"
         },
         {
           "metric": "GPQA Diamond",
@@ -743,7 +1109,8 @@
           "conditions": "Same published model comparison on graduate-level science questions.",
           "source": "https://huggingface.co/microsoft/Phi-4-reasoning-plus",
           "evidence": "source_reported",
-          "kind": "quality"
+          "kind": "quality",
+          "benchmark_id": "gpqa-diamond"
         }
       ],
       "performance_note": "Microsoft reports roughly 50% more generated tokens on average than Phi-4-reasoning. The comparison offers no absolute tokens-per-second guarantee.",
@@ -887,7 +1254,8 @@
           "conditions": "Publisher reports the reasoning-enabled checkpoint and approximately 1,600 output characters in this comparison.",
           "source": "https://huggingface.co/mistralai/Mistral-Small-4-119B-2603",
           "evidence": "source_reported",
-          "kind": "quality"
+          "kind": "quality",
+          "benchmark_id": "aa-long-context-reasoning"
         },
         {
           "metric": "Request throughput vs Mistral Small 3",
@@ -1067,7 +1435,8 @@
           "conditions": "OpenAI launch evaluation of agentic terminal tasks. The score reflects the benchmark environment and model configuration.",
           "source": "https://openai.com/index/introducing-gpt-6-3-astra/",
           "evidence": "source_reported",
-          "kind": "quality"
+          "kind": "quality",
+          "benchmark_id": "terminal-bench-4-1"
         },
         {
           "metric": "API serving-speed improvement",
@@ -1281,7 +1650,8 @@
           "conditions": "OpenAI model card Table 3. High reasoning effort, no tools; publisher benchmark, no local reproduction.",
           "source": "https://arxiv.org/html/2508.10925v1",
           "evidence": "source_reported",
-          "kind": "quality"
+          "kind": "quality",
+          "benchmark_id": "aime-2025"
         },
         {
           "metric": "Token-level inference speed",
@@ -1541,7 +1911,8 @@
           "conditions": "OpenAI model card Table 3. High reasoning effort, no tools; publisher benchmark, no local reproduction.",
           "source": "https://arxiv.org/html/2508.10925v1",
           "evidence": "source_reported",
-          "kind": "quality"
+          "kind": "quality",
+          "benchmark_id": "aime-2025"
         },
         {
           "metric": "Hosted output token speed",
@@ -1705,7 +2076,8 @@
           "conditions": "Mistral release comparison, 24B Small 2, benchmark issue resolution.",
           "source": "https://huggingface.co/mistralai/Devstral-Small-2-24B-Instruct-2512",
           "evidence": "source_reported",
-          "kind": "quality"
+          "kind": "quality",
+          "benchmark_id": "swe-bench-verified"
         },
         {
           "metric": "SWE-bench Multilingual",
@@ -1714,7 +2086,8 @@
           "conditions": "Same release and publisher evaluation, multilingual issue set.",
           "source": "https://huggingface.co/mistralai/Devstral-Small-2-24B-Instruct-2512",
           "evidence": "source_reported",
-          "kind": "quality"
+          "kind": "quality",
+          "benchmark_id": "swe-bench-multilingual"
         }
       ],
       "performance_note": "Scaffold, tools and test setup affect issue-resolution scores. Interactive decoding speed was not measured here.",
@@ -1872,7 +2245,8 @@
           "conditions": "OpenAI launch table at xhigh reasoning effort, using the public software-engineering benchmark.",
           "source": "https://openai.com/index/introducing-gpt-5-4-mini-and-nano/",
           "evidence": "source_reported",
-          "kind": "quality"
+          "kind": "quality",
+          "benchmark_id": "swe-bench-pro-public"
         },
         {
           "metric": "Speed versus GPT-5 mini",
@@ -2039,7 +2413,8 @@
           "conditions": "OpenAI reports blind pairwise human preferences between interactive 3D browser experiences generated from the same prompt.",
           "source": "https://openai.com/index/introducing-gpt-6-2-astra-sol/",
           "evidence": "source_reported",
-          "kind": "quality"
+          "kind": "quality",
+          "benchmark_id": "aa-3d"
         },
         {
           "metric": "Fast service tier advertised speedup",
@@ -2158,7 +2533,8 @@
           "conditions": "Qwen2.5-Coder technical report, Table 16, instruction-tuned checkpoint, EvalPlus evaluation harness; this is the HumanEval column, not HumanEval+.",
           "source": "https://arxiv.org/html/2409.12186v3",
           "evidence": "source_reported",
-          "kind": "quality"
+          "kind": "quality",
+          "benchmark_id": "humaneval"
         },
         {
           "metric": "HumanEval+",
@@ -2167,7 +2543,8 @@
           "conditions": "Same publisher Table 16, stricter EvalPlus HumanEval+ tests on the 7B instruction-tuned checkpoint.",
           "source": "https://arxiv.org/html/2409.12186v3",
           "evidence": "source_reported",
-          "kind": "quality"
+          "kind": "quality",
+          "benchmark_id": "humaneval-plus"
         }
       ],
       "performance_note": "Do not transfer the general Qwen2.5-7B model's GPTQ speed or VRAM measurements to this GGUF coding release.",
@@ -2323,7 +2700,8 @@
           "conditions": "Anthropic's Fable comparison table gives this score for Opus 5.5 on visual chart recognition without tools.",
           "source": "https://www.anthropic.com/claude/fable",
           "evidence": "source_reported",
-          "kind": "quality"
+          "kind": "quality",
+          "benchmark_id": "chartography"
         },
         {
           "metric": "Fast mode output throughput",
@@ -2508,7 +2886,8 @@
           "conditions": "Cohere Labs publication, released July 2025 Vision model on the document visual question-answering evaluation.",
           "source": "https://huggingface.co/blog/CohereLabs/introducing-command-a-vision-07-2025",
           "evidence": "source_reported",
-          "kind": "quality"
+          "kind": "quality",
+          "benchmark_id": "docvqa"
         },
         {
           "metric": "ChartQA",
@@ -2517,7 +2896,8 @@
           "conditions": "Same published model comparison on the chart question-answering evaluation.",
           "source": "https://huggingface.co/blog/CohereLabs/introducing-command-a-vision-07-2025",
           "evidence": "source_reported",
-          "kind": "quality"
+          "kind": "quality",
+          "benchmark_id": "chartqa"
         }
       ],
       "performance_note": "Recheck on the actual scan quality, language and page layout. Neither chart accuracy nor DocVQA measures pipeline latency.",
@@ -2635,7 +3015,8 @@
           "conditions": "Google's multimodal evaluation table, Gemma 3 instruction-tuned 4B checkpoint. This is the publisher's model result, not a local GGUF evaluation.",
           "source": "https://gemma.ai/models/gemma-3/",
           "evidence": "source_reported",
-          "kind": "quality"
+          "kind": "quality",
+          "benchmark_id": "docvqa"
         }
       ],
       "performance_note": "Quality is reported for the named instruction-tuned release. Measure latency and task quality again with the exact quantization, projector, device, and prompt size.",
@@ -2748,7 +3129,8 @@
           "conditions": "Google instruction-tuned release evaluation, LiveCodeBench version 6. The published full-model score is not a Q4_0 GPU measurement.",
           "source": "https://huggingface.co/google/gemma-4-12B-it",
           "evidence": "source_reported",
-          "kind": "quality"
+          "kind": "quality",
+          "benchmark_id": "livecodebench-v6"
         },
         {
           "metric": "MMMU Pro",
@@ -2757,7 +3139,8 @@
           "conditions": "Google's vision evaluation for the instruction-tuned checkpoint; no test on the quantized artifact is implied.",
           "source": "https://huggingface.co/google/gemma-4-12B-it",
           "evidence": "source_reported",
-          "kind": "quality"
+          "kind": "quality",
+          "benchmark_id": "mmmu-pro"
         }
       ],
       "performance_note": "Quality is reported for the named instruction-tuned release. Measure latency and task quality again with the exact quantization, projector, device, and prompt size.",
@@ -2917,7 +3300,8 @@
           "conditions": "Google model card: information synthesis from scientific charts, evaluated without tools.",
           "source": "https://deepmind.google/models/model-cards/gemini-3-8-flash/",
           "evidence": "source_reported",
-          "kind": "quality"
+          "kind": "quality",
+          "benchmark_id": "charxiv-reasoning"
         }
       ],
       "performance_note": "This chart benchmark differs from Gemini 4 Neon's cited graph-traversal task. Test scans, timestamps and non-English text in the target workload.",
@@ -3075,7 +3459,8 @@
           "conditions": "Google model card: breadth-first graph traversal using prompts between 256K and 1M tokens. F1 measures the predicted set against the reference.",
           "source": "https://deepmind.google/models/model-cards/gemini-4-neon/",
           "evidence": "source_reported",
-          "kind": "quality"
+          "kind": "quality",
+          "benchmark_id": "graphwalks"
         }
       ],
       "performance_note": "Long-context graph traversal is a targeted evaluation. Measure figure grounding, citations and end-to-end latency for the intended document pack.",
@@ -3185,7 +3570,8 @@
           "conditions": "Qwen3.5-9B column in the publisher vision-language evaluation table. Score reflects that model's evaluation setup.",
           "source": "https://huggingface.co/Qwen/Qwen3.5-9B",
           "evidence": "source_reported",
-          "kind": "quality"
+          "kind": "quality",
+          "benchmark_id": "mmmu-pro"
         },
         {
           "metric": "MMLongBench-Doc",
@@ -3194,7 +3580,8 @@
           "conditions": "Publisher visual-document evaluation for the named 9B checkpoint; compare within this table only.",
           "source": "https://huggingface.co/Qwen/Qwen3.5-9B",
           "evidence": "source_reported",
-          "kind": "quality"
+          "kind": "quality",
+          "benchmark_id": "mmlongbench-doc"
         }
       ],
       "performance_note": "Time-to-first-token depends on image resolution, frame sampling and text context. No exact local speed profile was verified.",
@@ -3349,7 +3736,8 @@
           "conditions": "Unity reported completion of multi-step tasks in its own benchmark, reopening projects and verifying the result at runtime. Anthropic published the customer result.",
           "source": "https://www.anthropic.com/claude/sonnet",
           "evidence": "source_reported",
-          "kind": "quality"
+          "kind": "quality",
+          "benchmark_id": "unity-editor-coding"
         },
         {
           "metric": "Box workflow speedup",
@@ -3535,7 +3923,8 @@
           "conditions": "Cohere technical report, academic evaluation using the simple-evals implementation.",
           "source": "https://arxiv.org/pdf/2504.00698",
           "evidence": "source_reported",
-          "kind": "quality"
+          "kind": "quality",
+          "benchmark_id": "mmlu-pro"
         },
         {
           "metric": "Time to first token",
@@ -3685,7 +4074,8 @@
           "conditions": "Official Llama 3.2 3B BF16 instruction-tuned column, zero-shot averaged prompt/instruction loose/strict accuracy.",
           "source": "https://huggingface.co/meta-llama/Llama-3.2-3B-Instruct",
           "evidence": "source_reported",
-          "kind": "quality"
+          "kind": "quality",
+          "benchmark_id": "ifeval"
         },
         {
           "metric": "Decode throughput",
@@ -3843,7 +4233,8 @@
           "conditions": "Meta instruction-tuned table, zero-shot, exact match across its multilingual grade-school math benchmark.",
           "source": "https://huggingface.co/meta-llama/Llama-3.3-70B-Instruct",
           "evidence": "source_reported",
-          "kind": "quality"
+          "kind": "quality",
+          "benchmark_id": "mgsm"
         },
         {
           "metric": "HumanEval",
@@ -3852,7 +4243,8 @@
           "conditions": "Meta instruction-tuned table, zero-shot pass@1, release evaluation.",
           "source": "https://huggingface.co/meta-llama/Llama-3.3-70B-Instruct",
           "evidence": "source_reported",
-          "kind": "quality"
+          "kind": "quality",
+          "benchmark_id": "humaneval"
         },
         {
           "metric": "Hosted output token speed",
@@ -4045,7 +4437,8 @@
           "conditions": "Mistral reports the released checkpoint on the external Coding Agent Index in the open-weight release announcement.",
           "source": "https://mistral.ai/news/mistral-large-4-oss/",
           "evidence": "source_reported",
-          "kind": "quality"
+          "kind": "quality",
+          "benchmark_id": "aa-coding-agent-index"
         },
         {
           "metric": "FinWorkBench (Finch)",
@@ -4054,7 +4447,8 @@
           "conditions": "Publisher-reported finance-workflow benchmark of the released checkpoint.",
           "source": "https://mistral.ai/news/mistral-large-4-oss/",
           "evidence": "source_reported",
-          "kind": "quality"
+          "kind": "quality",
+          "benchmark_id": "finworkbench-finch"
         }
       ],
       "performance_note": "These results measure code and finance workflows. They do not measure Hungarian document extraction or authorization reliability.",
@@ -4247,7 +4641,8 @@
           "conditions": "HubSpot reported the mean of three runs on its simulated CRM portals. The result appears on Anthropic's product page.",
           "source": "https://www.anthropic.com/claude/haiku",
           "evidence": "source_reported",
-          "kind": "quality"
+          "kind": "quality",
+          "benchmark_id": "hubspot-crm"
         },
         {
           "metric": "Asana inference speed per agent turn",
@@ -4430,7 +4825,8 @@
           "conditions": "October 17 release, all modalities, without tools. Its text-only subset scored 44.0.",
           "source": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017",
           "evidence": "source_reported",
-          "kind": "quality"
+          "kind": "quality",
+          "benchmark_id": "hle"
         },
         {
           "metric": "DeepSWE v1.1",
@@ -4439,7 +4835,8 @@
           "conditions": "Publisher result for the 1017 checkpoint using the Mini-SWE-V2 harness.",
           "source": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017",
           "evidence": "source_reported",
-          "kind": "quality"
+          "kind": "quality",
+          "benchmark_id": "deepswe-1-1"
         }
       ],
       "performance_note": "The publisher reports shorter task execution than the prior checkpoint. Measure absolute latency for this build and workload; earlier Flash hardware benchmarks may describe different weights.",
@@ -4576,7 +4973,8 @@
           "conditions": "Google instruction-tuned release evaluation, LiveCodeBench version 6. The published full-model score is not a Q4_0 GPU measurement.",
           "source": "https://huggingface.co/google/gemma-4-12B-it",
           "evidence": "source_reported",
-          "kind": "quality"
+          "kind": "quality",
+          "benchmark_id": "livecodebench-v6"
         },
         {
           "metric": "MMMU Pro",
@@ -4585,7 +4983,8 @@
           "conditions": "Google's vision evaluation for the instruction-tuned checkpoint; no test on the quantized artifact is implied.",
           "source": "https://huggingface.co/google/gemma-4-12B-it",
           "evidence": "source_reported",
-          "kind": "quality"
+          "kind": "quality",
+          "benchmark_id": "mmmu-pro"
         }
       ],
       "performance_note": "Quality is reported for the named instruction-tuned release. Measure latency and task quality again with the exact quantization, projector, device, and prompt size.",
@@ -4727,7 +5126,8 @@
           "conditions": "IBM instruction-model evaluation table, H Tiny MoE column, five-shot chain-of-thought.",
           "source": "https://huggingface.co/ibm-granite/granite-4.0-h-tiny",
           "evidence": "source_reported",
-          "kind": "quality"
+          "kind": "quality",
+          "benchmark_id": "mmlu-pro"
         },
         {
           "metric": "BFCL v3",
@@ -4736,7 +5136,8 @@
           "conditions": "IBM instruction-model table, H Tiny MoE column, Berkeley Function Calling Leaderboard v3.",
           "source": "https://huggingface.co/ibm-granite/granite-4.0-h-tiny",
           "evidence": "source_reported",
-          "kind": "quality"
+          "kind": "quality",
+          "benchmark_id": "bfcl-v3"
         }
       ],
       "performance_note": "Scores apply to the instruction-tuned 7B checkpoint. Its separately named base weights have different performance.",
@@ -4889,7 +5290,8 @@
           "conditions": "Instruct comparison table, 8B checkpoint only.",
           "source": "https://huggingface.co/mistralai/Ministral-3-8B-Instruct-2512",
           "evidence": "source_reported",
-          "kind": "quality"
+          "kind": "quality",
+          "benchmark_id": "math-maj-1"
         },
         {
           "metric": "MM MTBench",
@@ -4898,7 +5300,8 @@
           "conditions": "Instruct comparison table for the 8B vision-language checkpoint.",
           "source": "https://huggingface.co/mistralai/Ministral-3-8B-Instruct-2512",
           "evidence": "source_reported",
-          "kind": "quality"
+          "kind": "quality",
+          "benchmark_id": "mm-mtbench"
         }
       ],
       "performance_note": "Compare agreement on representative scans and short outputs before using raw tokens per second as a selection criterion.",
@@ -5063,7 +5466,8 @@
           "conditions": "OpenAI evaluated Luna at max reasoning effort on long-horizon software-engineering tasks. This is a task-completion benchmark.",
           "source": "https://openai.com/index/introducing-gpt-6-sol-and-luna/",
           "evidence": "source_reported",
-          "kind": "quality"
+          "kind": "quality",
+          "benchmark_id": "deepswe-1-1"
         },
         {
           "metric": "Fast service tier advertised speedup",
@@ -5182,7 +5586,8 @@
           "conditions": "Qwen2.5 technical report, comparison of 7B instruction-tuned checkpoints. Score belongs to the publisher's standard model evaluation; it was not remeasured at GPTQ-Int4.",
           "source": "https://arxiv.org/html/2412.15115v1",
           "evidence": "source_reported",
-          "kind": "quality"
+          "kind": "quality",
+          "benchmark_id": "humaneval"
         },
         {
           "metric": "Inference speed",
