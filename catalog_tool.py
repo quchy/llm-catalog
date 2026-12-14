@@ -338,7 +338,7 @@ def brief_context(tokens):
     return str(tokens)
 
 
-def local_model_anchor(model):
+def model_anchor(model):
     return "model-" + model["id"]
 
 
@@ -392,7 +392,8 @@ def ollama_local_profile(entry):
 
 def profile(m):
     # These details come from the same record as the comparison row.
-    lines = ["", "<details>", f"<summary>{escape(m['name'])} — release details</summary>", "",
+    lines = ["", f'<a name="{model_anchor(m)}"></a>', "", "<details>",
+             f"<summary>{escape(m['name'])} — release details</summary>", "",
              m["description"], "",
              f"- **Catalog ID:** `{m['id']}` · **Developer:** {m['developer']} · **Tags:** {', '.join(m['tags'])}",
              f"- **Inputs → outputs:** {', '.join(m['inputs'])} → {', '.join(m['outputs'])}",
@@ -418,7 +419,7 @@ def profile(m):
     if w:
         lines.append(f"- **Run locally:** [`{w['model_id']}`]({w['url']}) · [Runtime instructions]({w['quickstart']}). {w['runtime']}")
         lines.append(f"- **Local options:** {runtime_links(w, LOCAL_GUIDE)}. "
-                     f"[Local setup index]({LOCAL_GUIDE}#{local_model_anchor(m)})")
+                     f"[Local setup index]({LOCAL_GUIDE}#{model_anchor(m)})")
         memory = ", ".join(f"{label} {w[field]:g} GB" for field, label in
                            (("download_gb", "artifact"), ("ram_gb", "RAM"), ("vram_gb", "VRAM")) if w[field] is not None)
         config = ", ".join(x for x in (w["precision"], f"{w['context_tokens']:,} tokens" if w["context_tokens"] else None) if x)
@@ -465,15 +466,19 @@ def summary_rows(models):
             else:
                 cost = "Unpublished" if m["routes"] else "Local compute unpriced"
             if m["weights"]:
-                sources += f", [Local setup]({LOCAL_GUIDE}#{local_model_anchor(m)})"
+                sources += f", [Local setup]({LOCAL_GUIDE}#{model_anchor(m)})"
             window = brief_context(m["context_tokens"])
-            row = (m["name"], task, sources, window, cost, brief_popularity(m["popularity"]))
+            release = f"[{m['name']}](#{model_anchor(m)})"
+            row = (release, task, sources, window, cost, brief_popularity(m["popularity"]))
             lines.append("| " + " | ".join(table_cell(cell) for cell in row) + " |")
     return lines
 
 
 def tables(models):
-    lines = [BEGIN, *summary_rows(models), "", "## Grouped comparisons"]
+    lines = [BEGIN, *summary_rows(models), "", "[Back to contents](#contents)", "", "## Grouped comparisons", ""]
+    for title in GROUPS.values():
+        anchor = re.sub(r"[^a-z0-9 -]", "", title.lower()).replace(" ", "-")
+        lines.append(f"- [{title}](#{anchor})")
     for group, title in GROUPS.items():
         lines.extend(["", f"### {title}", "", "| Release | Why shortlist it | Main constraint |",
                       "| --- | --- | --- |"])
@@ -484,6 +489,7 @@ def tables(models):
             lines.append(f"| {name} | {table_cell(m['strength'])} | {table_cell(m['limitation'])} |")
         for m in members:
             lines.extend(profile(m))
+        lines.extend(["", "[Back to task groups](#grouped-comparisons) · [Contents](#contents)"])
     return "\n".join([*lines, "", END])
 
 
@@ -495,7 +501,7 @@ def local_tables(models):
         weights = m["weights"]
         if weights is None:
             continue
-        model = f'<a name="{local_model_anchor(m)}"></a>{escape(m["name"])}'
+        model = f'<a name="{model_anchor(m)}"></a>{escape(m["name"])}'
         setup = f"[Weights]({weights['url']}) · [Setup]({weights['quickstart']})"
         ollama = ", ".join(f"[`{s['identifier']}`]({s['url']})" for s in m["access_sources"]
                            if s["type"] == "ollama_local")

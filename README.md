@@ -1,8 +1,24 @@
 # Q Solutions LLM Catalog
 
-Use [catalog.json](catalog.json) to filter releases in code, or scan the [30-release summary](#at-a-glance) or the [grouped comparisons](#grouped-comparisons). Each release has one primary task and searchable secondary tags. The same release can have several hosting providers. Use the [local runtime guide](local-runtimes.md) to compare Python and desktop options. Jump to the [three worked examples](#three-selection-examples), [filter commands](#use-the-catalog-in-code) or [cost bands](#expected-cost). The catalog maintainer checks the public sources. Evaluate shortlisted releases on your own workload before adopting them.
+Use [catalog.json](catalog.json) to filter releases in code. Each release has one primary task and searchable secondary tags. The same release can have several hosting providers. The catalog maintainer checks the public sources. Evaluate shortlisted releases on your own workload before adopting them.
 
 Start with constraints that can rule out a model: where data may go, license terms, required input formats, context length, tool or output requirements, and hardware or API budget. Then compare two or three eligible releases on the same examples. Version the prompt and model configuration, evaluate with synthetic data, keep sensitive inputs out of traces, and require human approval for consequential actions.
+
+## Contents
+
+- [Overview](#at-a-glance)
+- [Browse by task](#grouped-comparisons)
+- [Worked examples](#three-selection-examples)
+  - [Hungarian journal extraction](#extracting-facts-from-private-hungarian-journal-entries)
+  - [Code review with 16 GB of VRAM](#reviewing-code-on-a-workstation-with-16-gb-of-vram)
+  - [High-volume document summarization](#summarizing-a-high-volume-of-documents-through-an-api)
+- [Use the catalog in code](#use-the-catalog-in-code)
+  - [Providers and context windows](#providers-and-context-windows)
+  - [Interpreting popularity](#interpreting-popularity)
+  - [Reading the evidence](#reading-the-evidence)
+- [Expected cost](#expected-cost)
+- [Updating an entry](#updating-an-entry)
+- [Local runtime guide](local-runtimes.md)
 
 <!-- BEGIN MODEL TABLES -->
 
@@ -12,38 +28,46 @@ USD estimates cover 1,000 requests totaling 2 million input and 200,000 output t
 
 | Release | Primary task | Providers and access | Context (tokens) | Overall cost | Popularity signal |
 | --- | --- | --- | ---: | --- | --- |
-| Claude Fable 5.2 | Reasoning and research | Anthropic API, Amazon Web Services API, Google Cloud API, Microsoft API, OpenRouter API | 1M | $24 (XXL) · Anthropic | Usage unknown |
-| DeepSeek V4 Pro (0813) | Reasoning and research | DeepSeek API, Ollama Cloud, Hugging Face weights, [Local setup](local-runtimes.md#model-deepseek-v4-pro-0813) | 1M | $3.432 (L) · DeepSeek | 40K downloads |
-| GPT-6.3 Astra | Reasoning and research | OpenAI API, OpenRouter API | 1.05M | $24 (XXL) · OpenAI | 229B tokens |
-| Mistral Small 4 | Reasoning and research | Mistral AI API, Hugging Face weights, [Ollama (local, community)](https://ollama.com/frob/mistral-small-4:119b) · Minimum unverified, [Local setup](local-runtimes.md#model-mistral-small-4) | 256k | $0.42 (S) · Mistral AI | 46K downloads |
-| Phi-4-reasoning-plus | Reasoning and research | Hugging Face weights, [Ollama (local)](https://ollama.com/library/phi4-reasoning:14b-plus-q4_K_M) · Minimum unverified, [Local setup](local-runtimes.md#model-phi-4-reasoning-plus) | 32k | Local compute unpriced | 10.3K downloads |
-| gpt-oss-120b | Reasoning and research | Oracle (OCI Generative AI), Groq API, Ollama Cloud, Hugging Face weights, [Ollama (local)](https://ollama.com/library/gpt-oss:120b) · 80 GB VRAM documented fit, [Local setup](local-runtimes.md#model-openai-gpt-oss-120b) | 128k | $0.42 (S) · Oracle | 1.8M downloads |
-| gpt-oss-20b | Reasoning and research | Oracle (OCI Generative AI), Groq API, Ollama Cloud, Hugging Face weights, [Ollama (local)](https://ollama.com/library/gpt-oss:20b) · 16 GB memory guidance, [Local setup](local-runtimes.md#model-openai-gpt-oss-20b) | 128k | $0.2 (S) · Oracle | 5.49M downloads |
-| Devstral Small 2 (24B Instruct 2512) | Coding and tool use | Hugging Face weights, [Ollama (local)](https://ollama.com/library/devstral-small-2:24b-instruct-2512-q4_K_M) · Minimum unverified, [Local setup](local-runtimes.md#model-devstral-small-2) | 256k | Local compute unpriced | 17.3K downloads |
-| GPT-5.4 mini | Coding and tool use | OpenAI API, OpenRouter API | 400k | $2.4 (M) · OpenAI | Usage unknown |
-| GPT-6.2 Sol | Coding and tool use | OpenAI API, OpenRouter API | 1.05M | $6 (L) · OpenAI | 2.66T tokens |
-| Qwen2.5 Coder 7B Instruct | Coding and tool use | Hugging Face weights, [Ollama (local)](https://ollama.com/library/qwen2.5-coder:7b-instruct) · Minimum unverified, [Local setup](local-runtimes.md#model-qwen-qwen2-5-coder-7b-instruct) | 128k | Local compute unpriced | 1.22M downloads |
-| Claude Opus 5.5 | Document and visual analysis | Anthropic API, OpenRouter API | 1M | $12 (XL) · Anthropic | 11.6T tokens |
-| Command A Vision (July 2025) | Document and visual analysis | Cohere API, Oracle (OCI Generative AI), Hugging Face weights, [Local setup](local-runtimes.md#model-cohere-command-a-vision-07-2025) | 125k | Unpublished | 15.6K downloads |
-| Gemini 3.8 Flash | Document and visual analysis | Google API, OpenRouter API | 1M | $2.25 (M) · Google | Usage unknown |
-| Gemini 4 Neon | Document and visual analysis | Google API, OpenRouter API | 1M | $9 (L) · Google | 3.35T tokens |
-| Gemma 3 4B IT | Document and visual analysis | Hugging Face weights, [Ollama (local)](https://ollama.com/library/gemma3:4b-it-q4_K_M) · Minimum unverified, [Local setup](local-runtimes.md#model-google-gemma-3-4b-it) | 128k | Local compute unpriced | 905K downloads |
-| Gemma 4 12B IT | Document and visual analysis | Hugging Face weights, [Ollama (local)](https://ollama.com/library/gemma4:12b-it-q4_K_M) · Minimum unverified, [Local setup](local-runtimes.md#model-google-gemma-4-12b-it) | 256k | Local compute unpriced | 1.38M downloads |
-| Qwen3.5 9B | Document and visual analysis | Hugging Face weights, [Ollama (local)](https://ollama.com/library/qwen3.5:9b) · Minimum unverified, [Local setup](local-runtimes.md#model-qwen-qwen3-5-9b) | 256k | Local compute unpriced | 4.42M downloads |
-| Claude Sonnet 5.5 | Multilingual extraction and summarization | Anthropic API, OpenRouter API | 1M | $6 (L) · Anthropic | 3.27T tokens |
-| Command A (March 2025) | Multilingual extraction and summarization | Cohere API, Oracle (OCI Generative AI), Hugging Face weights, [Ollama (local)](https://ollama.com/library/command-a:111b-03-2025-q4_K_M) · Minimum unverified, [Local setup](local-runtimes.md#model-cohere-command-a-03-2025) | 250k | $7 (L) · Cohere | 1.89K downloads |
-| Llama 3.2 3B Instruct | Multilingual extraction and summarization | Hugging Face weights, [Ollama (local)](https://ollama.com/library/llama3.2:3b-instruct-q4_K_M) · Minimum unverified, [Local setup](local-runtimes.md#model-meta-llama-llama-3-2-3b-instruct) | 128k | Local compute unpriced | 576K downloads |
-| Llama 3.3 70B Instruct | Multilingual extraction and summarization | Groq API, Hugging Face weights, [Ollama (local)](https://ollama.com/library/llama3.3:70b-instruct-q4_K_M) · Minimum unverified, [Local setup](local-runtimes.md#model-meta-llama-llama-3-3-70b-instruct) | 128k | Unpublished | 366K downloads |
-| Mistral Large 4 | Multilingual extraction and summarization | Mistral AI API, Ollama Cloud, Hugging Face weights, [Ollama (local, community)](https://ollama.com/orcarouter/Mistral-Large-4-1T-A52B:mix-256g) · 256 GB RAM documented fit, [Local setup](local-runtimes.md#model-mistral-large-4) | 1M | $1.82 (M) · Mistral AI | 331K downloads |
-| Claude Haiku 5.5 | Low-cost, high-volume work | Anthropic API, OpenRouter API | 1M | $0.3 (S) · Anthropic | 3.5T tokens |
-| DeepSeek V4.1 Flash (1017) | Low-cost, high-volume work | DeepSeek API, Ollama Cloud, Hugging Face weights, [Ollama (local)](https://ollama.com/library/deepseek-v4.1-flash:763b-a16b-1017-mxfp8) · Minimum unverified, [Local setup](local-runtimes.md#model-deepseek-v4-1-flash-1017) | 1M | $0.84 (S) · DeepSeek | 509K downloads |
-| GPT-6 Luna | Low-cost, high-volume work | OpenAI API, OpenRouter API | 1.05M | $0.3 (S) · OpenAI | 8.4T tokens |
-| Gemma 4 E2B IT | Low-cost, high-volume work | Hugging Face weights, [Ollama (local)](https://ollama.com/library/gemma4:e2b-it-q4_K_M) · Minimum unverified, [Local setup](local-runtimes.md#model-google-gemma-4-e2b-it) | 128k | Local compute unpriced | 2.58M downloads |
-| Granite 4.0 H Tiny | Low-cost, high-volume work | IBM API, Hugging Face weights, [Ollama (local)](https://ollama.com/library/granite4:tiny-h) · Minimum unverified, [Local setup](local-runtimes.md#model-granite-4-0-h-tiny) | 128k | Unpublished | 50.4K downloads |
-| Ministral 3 8B Instruct | Low-cost, high-volume work | Mistral AI API, Hugging Face weights, [Ollama (local)](https://ollama.com/library/ministral-3:8b-instruct-2512-q4_K_M) · Minimum unverified, [Local setup](local-runtimes.md#model-ministral-3-8b-instruct) | 256k | $0.33 (S) · Mistral AI | 57K downloads |
-| Qwen2.5 7B Instruct | Low-cost, high-volume work | Hugging Face weights, [Ollama (local)](https://ollama.com/library/qwen2.5:7b-instruct) · Minimum unverified, [Local setup](local-runtimes.md#model-qwen-qwen2-5-7b-instruct) | 128k | Local compute unpriced | 4.95M downloads |
+| [Claude Fable 5.2](#model-anthropic-claude-fable-5-2) | Reasoning and research | Anthropic API, Amazon Web Services API, Google Cloud API, Microsoft API, OpenRouter API | 1M | $24 (XXL) · Anthropic | Usage unknown |
+| [DeepSeek V4 Pro (0813)](#model-deepseek-v4-pro-0813) | Reasoning and research | DeepSeek API, Ollama Cloud, Hugging Face weights, [Local setup](local-runtimes.md#model-deepseek-v4-pro-0813) | 1M | $3.432 (L) · DeepSeek | 40K downloads |
+| [GPT-6.3 Astra](#model-openai-gpt-6-3-astra) | Reasoning and research | OpenAI API, OpenRouter API | 1.05M | $24 (XXL) · OpenAI | 229B tokens |
+| [Mistral Small 4](#model-mistral-small-4) | Reasoning and research | Mistral AI API, Hugging Face weights, [Ollama (local, community)](https://ollama.com/frob/mistral-small-4:119b) · Minimum unverified, [Local setup](local-runtimes.md#model-mistral-small-4) | 256k | $0.42 (S) · Mistral AI | 46K downloads |
+| [Phi-4-reasoning-plus](#model-phi-4-reasoning-plus) | Reasoning and research | Hugging Face weights, [Ollama (local)](https://ollama.com/library/phi4-reasoning:14b-plus-q4_K_M) · Minimum unverified, [Local setup](local-runtimes.md#model-phi-4-reasoning-plus) | 32k | Local compute unpriced | 10.3K downloads |
+| [gpt-oss-120b](#model-openai-gpt-oss-120b) | Reasoning and research | Oracle (OCI Generative AI), Groq API, Ollama Cloud, Hugging Face weights, [Ollama (local)](https://ollama.com/library/gpt-oss:120b) · 80 GB VRAM documented fit, [Local setup](local-runtimes.md#model-openai-gpt-oss-120b) | 128k | $0.42 (S) · Oracle | 1.8M downloads |
+| [gpt-oss-20b](#model-openai-gpt-oss-20b) | Reasoning and research | Oracle (OCI Generative AI), Groq API, Ollama Cloud, Hugging Face weights, [Ollama (local)](https://ollama.com/library/gpt-oss:20b) · 16 GB memory guidance, [Local setup](local-runtimes.md#model-openai-gpt-oss-20b) | 128k | $0.2 (S) · Oracle | 5.49M downloads |
+| [Devstral Small 2 (24B Instruct 2512)](#model-devstral-small-2) | Coding and tool use | Hugging Face weights, [Ollama (local)](https://ollama.com/library/devstral-small-2:24b-instruct-2512-q4_K_M) · Minimum unverified, [Local setup](local-runtimes.md#model-devstral-small-2) | 256k | Local compute unpriced | 17.3K downloads |
+| [GPT-5.4 mini](#model-openai-gpt-5-4-mini) | Coding and tool use | OpenAI API, OpenRouter API | 400k | $2.4 (M) · OpenAI | Usage unknown |
+| [GPT-6.2 Sol](#model-openai-gpt-6-2-sol) | Coding and tool use | OpenAI API, OpenRouter API | 1.05M | $6 (L) · OpenAI | 2.66T tokens |
+| [Qwen2.5 Coder 7B Instruct](#model-qwen-qwen2-5-coder-7b-instruct) | Coding and tool use | Hugging Face weights, [Ollama (local)](https://ollama.com/library/qwen2.5-coder:7b-instruct) · Minimum unverified, [Local setup](local-runtimes.md#model-qwen-qwen2-5-coder-7b-instruct) | 128k | Local compute unpriced | 1.22M downloads |
+| [Claude Opus 5.5](#model-anthropic-claude-opus-5-5) | Document and visual analysis | Anthropic API, OpenRouter API | 1M | $12 (XL) · Anthropic | 11.6T tokens |
+| [Command A Vision (July 2025)](#model-cohere-command-a-vision-07-2025) | Document and visual analysis | Cohere API, Oracle (OCI Generative AI), Hugging Face weights, [Local setup](local-runtimes.md#model-cohere-command-a-vision-07-2025) | 125k | Unpublished | 15.6K downloads |
+| [Gemini 3.8 Flash](#model-google-gemini-3-8-flash) | Document and visual analysis | Google API, OpenRouter API | 1M | $2.25 (M) · Google | Usage unknown |
+| [Gemini 4 Neon](#model-google-gemini-4-neon) | Document and visual analysis | Google API, OpenRouter API | 1M | $9 (L) · Google | 3.35T tokens |
+| [Gemma 3 4B IT](#model-google-gemma-3-4b-it) | Document and visual analysis | Hugging Face weights, [Ollama (local)](https://ollama.com/library/gemma3:4b-it-q4_K_M) · Minimum unverified, [Local setup](local-runtimes.md#model-google-gemma-3-4b-it) | 128k | Local compute unpriced | 905K downloads |
+| [Gemma 4 12B IT](#model-google-gemma-4-12b-it) | Document and visual analysis | Hugging Face weights, [Ollama (local)](https://ollama.com/library/gemma4:12b-it-q4_K_M) · Minimum unverified, [Local setup](local-runtimes.md#model-google-gemma-4-12b-it) | 256k | Local compute unpriced | 1.38M downloads |
+| [Qwen3.5 9B](#model-qwen-qwen3-5-9b) | Document and visual analysis | Hugging Face weights, [Ollama (local)](https://ollama.com/library/qwen3.5:9b) · Minimum unverified, [Local setup](local-runtimes.md#model-qwen-qwen3-5-9b) | 256k | Local compute unpriced | 4.42M downloads |
+| [Claude Sonnet 5.5](#model-anthropic-claude-sonnet-5-5) | Multilingual extraction and summarization | Anthropic API, OpenRouter API | 1M | $6 (L) · Anthropic | 3.27T tokens |
+| [Command A (March 2025)](#model-cohere-command-a-03-2025) | Multilingual extraction and summarization | Cohere API, Oracle (OCI Generative AI), Hugging Face weights, [Ollama (local)](https://ollama.com/library/command-a:111b-03-2025-q4_K_M) · Minimum unverified, [Local setup](local-runtimes.md#model-cohere-command-a-03-2025) | 250k | $7 (L) · Cohere | 1.89K downloads |
+| [Llama 3.2 3B Instruct](#model-meta-llama-llama-3-2-3b-instruct) | Multilingual extraction and summarization | Hugging Face weights, [Ollama (local)](https://ollama.com/library/llama3.2:3b-instruct-q4_K_M) · Minimum unverified, [Local setup](local-runtimes.md#model-meta-llama-llama-3-2-3b-instruct) | 128k | Local compute unpriced | 576K downloads |
+| [Llama 3.3 70B Instruct](#model-meta-llama-llama-3-3-70b-instruct) | Multilingual extraction and summarization | Groq API, Hugging Face weights, [Ollama (local)](https://ollama.com/library/llama3.3:70b-instruct-q4_K_M) · Minimum unverified, [Local setup](local-runtimes.md#model-meta-llama-llama-3-3-70b-instruct) | 128k | Unpublished | 366K downloads |
+| [Mistral Large 4](#model-mistral-large-4) | Multilingual extraction and summarization | Mistral AI API, Ollama Cloud, Hugging Face weights, [Ollama (local, community)](https://ollama.com/orcarouter/Mistral-Large-4-1T-A52B:mix-256g) · 256 GB RAM documented fit, [Local setup](local-runtimes.md#model-mistral-large-4) | 1M | $1.82 (M) · Mistral AI | 331K downloads |
+| [Claude Haiku 5.5](#model-anthropic-claude-haiku-5-5) | Low-cost, high-volume work | Anthropic API, OpenRouter API | 1M | $0.3 (S) · Anthropic | 3.5T tokens |
+| [DeepSeek V4.1 Flash (1017)](#model-deepseek-v4-1-flash-1017) | Low-cost, high-volume work | DeepSeek API, Ollama Cloud, Hugging Face weights, [Ollama (local)](https://ollama.com/library/deepseek-v4.1-flash:763b-a16b-1017-mxfp8) · Minimum unverified, [Local setup](local-runtimes.md#model-deepseek-v4-1-flash-1017) | 1M | $0.84 (S) · DeepSeek | 509K downloads |
+| [GPT-6 Luna](#model-openai-gpt-6-luna) | Low-cost, high-volume work | OpenAI API, OpenRouter API | 1.05M | $0.3 (S) · OpenAI | 8.4T tokens |
+| [Gemma 4 E2B IT](#model-google-gemma-4-e2b-it) | Low-cost, high-volume work | Hugging Face weights, [Ollama (local)](https://ollama.com/library/gemma4:e2b-it-q4_K_M) · Minimum unverified, [Local setup](local-runtimes.md#model-google-gemma-4-e2b-it) | 128k | Local compute unpriced | 2.58M downloads |
+| [Granite 4.0 H Tiny](#model-granite-4-0-h-tiny) | Low-cost, high-volume work | IBM API, Hugging Face weights, [Ollama (local)](https://ollama.com/library/granite4:tiny-h) · Minimum unverified, [Local setup](local-runtimes.md#model-granite-4-0-h-tiny) | 128k | Unpublished | 50.4K downloads |
+| [Ministral 3 8B Instruct](#model-ministral-3-8b-instruct) | Low-cost, high-volume work | Mistral AI API, Hugging Face weights, [Ollama (local)](https://ollama.com/library/ministral-3:8b-instruct-2512-q4_K_M) · Minimum unverified, [Local setup](local-runtimes.md#model-ministral-3-8b-instruct) | 256k | $0.33 (S) · Mistral AI | 57K downloads |
+| [Qwen2.5 7B Instruct](#model-qwen-qwen2-5-7b-instruct) | Low-cost, high-volume work | Hugging Face weights, [Ollama (local)](https://ollama.com/library/qwen2.5:7b-instruct) · Minimum unverified, [Local setup](local-runtimes.md#model-qwen-qwen2-5-7b-instruct) | 128k | Local compute unpriced | 4.95M downloads |
+
+[Back to contents](#contents)
 
 ## Grouped comparisons
+
+- [Reasoning and research](#reasoning-and-research)
+- [Coding and tool use](#coding-and-tool-use)
+- [Document and visual analysis](#document-and-visual-analysis)
+- [Multilingual extraction and summarization](#multilingual-extraction-and-summarization)
+- [Low-cost, high-volume work](#low-cost-high-volume-work)
 
 ### Reasoning and research
 
@@ -56,6 +80,8 @@ USD estimates cover 1,000 requests totaling 2 million input and 200,000 output t
 | [GPT-6.3 Astra](https://developers.openai.com/api/docs/models/gpt-6.3-astra) | Accepts text, images and audio. Multi-step reasoning can help reconcile conflicting evidence before an analyst reviews the result. | High output prices and optional reasoning increase the cost of long deliberations. Video analysis relies on a tool. |
 | [gpt-oss-120b](https://huggingface.co/openai/gpt-oss-120b) | Compare harder reasoning or code-review tasks when a dedicated accelerator is available. | Reasoning tokens consume the generation budget. Native Harmony formatting and compatible quantization kernels matter. |
 | [gpt-oss-20b](https://huggingface.co/openai/gpt-oss-20b) | Candidate for locally checking structured technical answers and code explanations. | Reasoning tokens consume the generation budget. Native Harmony formatting and compatible quantization kernels matter. |
+
+<a name="model-anthropic-claude-fable-5-2"></a>
 
 <details>
 <summary>Claude Fable 5.2 — release details</summary>
@@ -86,6 +112,8 @@ Frontier candidate for difficult technical investigations where a reviewer can c
 
 </details>
 
+<a name="model-deepseek-v4-pro-0813"></a>
+
 <details>
 <summary>DeepSeek V4 Pro (0813) — release details</summary>
 
@@ -111,6 +139,8 @@ Text model with adjustable reasoning effort for long technical decisions and cod
 
 </details>
 
+<a name="model-phi-4-reasoning-plus"></a>
+
 <details>
 <summary>Phi-4-reasoning-plus — release details</summary>
 
@@ -134,6 +164,8 @@ Text model with adjustable reasoning effort for long technical decisions and cod
 - **Sources checked 2026-12-14:** [huggingface.co/Phi-4-reasoning-plus](https://huggingface.co/microsoft/Phi-4-reasoning-plus) · [huggingface.co/69baf8528e1bcf05f475034d9e5dd32875ed125f](https://huggingface.co/microsoft/Phi-4-reasoning-plus/tree/69baf8528e1bcf05f475034d9e5dd32875ed125f) · [huggingface.co/config.json](https://huggingface.co/microsoft/Phi-4-reasoning-plus/raw/main/config.json) · [huggingface.co/Phi-4-reasoning-plus-onnx](https://huggingface.co/microsoft/Phi-4-reasoning-plus-onnx)
 
 </details>
+
+<a name="model-mistral-small-4"></a>
 
 <details>
 <summary>Mistral Small 4 — release details</summary>
@@ -159,6 +191,8 @@ Text model with adjustable reasoning effort for long technical decisions and cod
 
 </details>
 
+<a name="model-openai-gpt-6-3-astra"></a>
+
 <details>
 <summary>GPT-6.3 Astra — release details</summary>
 
@@ -180,6 +214,8 @@ Flagship reasoning candidate for synthesizing evidence from several sources and 
 - **Sources checked 2026-12-14:** [developers.openai.com/gpt-6.3-astra](https://developers.openai.com/api/docs/models/gpt-6.3-astra) · [openai.com/introducing-gpt-6-3-astra](https://openai.com/index/introducing-gpt-6-3-astra/) · [developers.openai.com/pricing](https://developers.openai.com/api/docs/pricing) · [developers.openai.com/changelog](https://developers.openai.com/api/docs/changelog) · [openai.com/services-agreement](https://openai.com/policies/services-agreement/) · [openai.com/usage-policies](https://openai.com/policies/usage-policies/) · [developers.openai.com/your-data](https://developers.openai.com/api/docs/guides/your-data)
 
 </details>
+
+<a name="model-openai-gpt-oss-120b"></a>
 
 <details>
 <summary>gpt-oss-120b — release details</summary>
@@ -208,6 +244,8 @@ A sparse text model for multi-step reasoning, code analysis and structured tool 
 
 </details>
 
+<a name="model-openai-gpt-oss-20b"></a>
+
 <details>
 <summary>gpt-oss-20b — release details</summary>
 
@@ -235,6 +273,8 @@ A compact sparse reasoning model with configurable reasoning effort and native l
 
 </details>
 
+[Back to task groups](#grouped-comparisons) · [Contents](#contents)
+
 ### Coding and tool use
 
 | Release | Why shortlist it | Main constraint |
@@ -243,6 +283,8 @@ A compact sparse reasoning model with configurable reasoning effort and native l
 | [GPT-5.4 mini](https://developers.openai.com/api/docs/models/gpt-5.4-mini) | The fixed snapshot and published coding and computer-use evaluations suit regression comparisons across prompt revisions. | Its context is smaller than the GPT-6 models here. A benchmark pass rate cannot guarantee the correctness of a proposed patch. |
 | [GPT-6.2 Sol](https://developers.openai.com/api/docs/models/gpt-6.2-sol) | Blinded human preference data supports testing it on visual design and browser interactions. | Visual preference scores do not establish accessibility, functional correctness or support for a particular framework. |
 | [Qwen2.5 Coder 7B Instruct](https://huggingface.co/Qwen/Qwen2.5-Coder-7B-Instruct) | Use it to draft functions, explain a small diff or suggest tests that the project's compiler and test suite can verify. | Generated code can use obsolete interfaces or miss edge cases. Small coding benchmarks do not measure success in an entire repository. |
+
+<a name="model-devstral-small-2"></a>
 
 <details>
 <summary>Devstral Small 2 (24B Instruct 2512) — release details</summary>
@@ -268,6 +310,8 @@ Specialized 24B model for working across an existing codebase.
 
 </details>
 
+<a name="model-openai-gpt-5-4-mini"></a>
+
 <details>
 <summary>GPT-5.4 mini — release details</summary>
 
@@ -290,6 +334,8 @@ Dated model snapshot for repeatable trials of small code changes and visual UI c
 
 </details>
 
+<a name="model-openai-gpt-6-2-sol"></a>
+
 <details>
 <summary>GPT-6.2 Sol — release details</summary>
 
@@ -311,6 +357,8 @@ Candidate for iterative implementation and review of interactive browser prototy
 - **Sources checked 2026-12-14:** [developers.openai.com/gpt-6.2-sol](https://developers.openai.com/api/docs/models/gpt-6.2-sol) · [openai.com/introducing-gpt-6-2-astra-sol](https://openai.com/index/introducing-gpt-6-2-astra-sol/) · [developers.openai.com/pricing](https://developers.openai.com/api/docs/pricing) · [developers.openai.com/ultrafast-mode](https://developers.openai.com/api/docs/guides/ultrafast-mode) · [developers.openai.com/changelog](https://developers.openai.com/api/docs/changelog) · [openai.com/services-agreement](https://openai.com/policies/services-agreement/) · [openai.com/usage-policies](https://openai.com/policies/usage-policies/) · [developers.openai.com/your-data](https://developers.openai.com/api/docs/guides/your-data) · [developers.openai.com/fast-mode](https://developers.openai.com/api/docs/guides/fast-mode)
 
 </details>
+
+<a name="model-qwen-qwen2-5-coder-7b-instruct"></a>
 
 <details>
 <summary>Qwen2.5 Coder 7B Instruct — release details</summary>
@@ -336,6 +384,8 @@ A code-focused instruction model with an official compact GGUF for local develop
 
 </details>
 
+[Back to task groups](#grouped-comparisons) · [Contents](#contents)
+
 ### Document and visual analysis
 
 | Release | Why shortlist it | Main constraint |
@@ -347,6 +397,8 @@ A code-focused instruction model with an official compact GGUF for local develop
 | [Gemini 3.8 Flash](https://ai.google.dev/gemini-api/docs/models/gemini-3.8-flash) | Accepts PDF, video, audio, images and text and has a provider-published chart-reasoning score without tools. | The introductory standard token rates end December 31, 2026. OCR quality needs separate assessment in the portfolio's supported languages. |
 | [Gemini 4 Neon](https://ai.google.dev/gemini-api/docs/models/gemini-4-neon) | Its multimedia inputs and unified long context support trials that require cross-references across files and timestamps. | Very long outputs compete with the prompt for the same context budget. Reasoning tokens also affect cost. |
 | [Qwen3.5 9B](https://huggingface.co/Qwen/Qwen3.5-9B) | Evaluate extraction from screenshots or scanned pages using the card's image-processing examples. | Model context does not guarantee legibility. Resizing, visual-token limits and reading order can change field values. |
+
+<a name="model-anthropic-claude-opus-5-5"></a>
 
 <details>
 <summary>Claude Opus 5.5 — release details</summary>
@@ -369,6 +421,8 @@ Candidate for analyst-reviewed summaries of technical documents and embedded cha
 - **Sources checked 2026-12-14:** [platform.claude.com/overview](https://platform.claude.com/docs/en/models/opus-5-5/overview) · [platform.claude.com/pricing](https://platform.claude.com/docs/en/about-claude/pricing) · [www.anthropic.com/fable](https://www.anthropic.com/claude/fable) · [www.anthropic.com/opus](https://www.anthropic.com/claude/opus) · [platform.claude.com/model-ids-and-versions](https://platform.claude.com/docs/en/about-claude/models/model-ids-and-versions) · [www.anthropic.com/commercial-terms](https://www.anthropic.com/legal/commercial-terms) · [www.anthropic.com/aup](https://www.anthropic.com/legal/aup) · [privacy.claude.com/7996866-how-long-do-you-store-my-organization-s-data](https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data)
 
 </details>
+
+<a name="model-cohere-command-a-vision-07-2025"></a>
 
 <details>
 <summary>Command A Vision (July 2025) — release details</summary>
@@ -394,6 +448,8 @@ Candidate for analyst-reviewed summaries of technical documents and embedded cha
 
 </details>
 
+<a name="model-google-gemma-3-4b-it"></a>
+
 <details>
 <summary>Gemma 3 4B IT — release details</summary>
 
@@ -416,6 +472,8 @@ A small instruction-tuned text and image model for synthetic document and chart 
 - **Sources checked 2026-12-14:** [huggingface.co/gemma-3-4b-it](https://huggingface.co/google/gemma-3-4b-it) · [gemma.ai/terms](https://gemma.ai/resources/terms/) · [developers.googleblog.com/gemma-3-quantized-aware-trained-state-of-the-art-ai-to-consumer-gpus](https://developers.googleblog.com/en/gemma-3-quantized-aware-trained-state-of-the-art-ai-to-consumer-gpus/) · [huggingface.co/gemma-3-4b-it-qat-q4_0-gguf](https://huggingface.co/google/gemma-3-4b-it-qat-q4_0-gguf) · [huggingface.co/main](https://huggingface.co/google/gemma-3-4b-it-qat-q4_0-gguf/tree/main) · [gemma.ai/gemma-3](https://gemma.ai/models/gemma-3/)
 
 </details>
+
+<a name="model-google-gemma-4-12b-it"></a>
 
 <details>
 <summary>Gemma 4 12B IT — release details</summary>
@@ -441,6 +499,8 @@ A unified model for grounded document questions, text, images and short audio or
 
 </details>
 
+<a name="model-google-gemini-3-8-flash"></a>
+
 <details>
 <summary>Gemini 3.8 Flash — release details</summary>
 
@@ -462,6 +522,8 @@ Lower-priced candidate for triaging incoming media and extracting chart details 
 
 </details>
 
+<a name="model-google-gemini-4-neon"></a>
+
 <details>
 <summary>Gemini 4 Neon — release details</summary>
 
@@ -482,6 +544,8 @@ Candidate for finding links between tables, diagrams, transcripts and other evid
 - **Sources checked 2026-12-14:** [ai.google.dev/gemini-4-neon](https://ai.google.dev/gemini-api/docs/models/gemini-4-neon) · [ai.google.dev/pricing](https://ai.google.dev/gemini-api/docs/pricing#gemini-4-neon) · [deepmind.google/gemini-4-neon](https://deepmind.google/models/model-cards/gemini-4-neon/) · [blog.google/introducing-gemini-4-neon](https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-neon/) · [ai.google.dev/changelog](https://ai.google.dev/gemini-api/docs/changelog) · [ai.google.dev/terms](https://ai.google.dev/gemini-api/terms) · [policies.google.com/use-policy](https://policies.google.com/terms/generative-ai/use-policy)
 
 </details>
+
+<a name="model-qwen-qwen3-5-9b"></a>
 
 <details>
 <summary>Qwen3.5 9B — release details</summary>
@@ -507,6 +571,8 @@ A native vision-language checkpoint for questions over images, video and text, i
 
 </details>
 
+[Back to task groups](#grouped-comparisons) · [Contents](#contents)
+
 ### Multilingual extraction and summarization
 
 | Release | Why shortlist it | Main constraint |
@@ -516,6 +582,8 @@ A native vision-language checkpoint for questions over images, video and text, i
 | [Llama 3.2 3B Instruct](https://huggingface.co/meta-llama/Llama-3.2-3B-Instruct) | Compare a CPU baseline for concise rewriting, summarization and instructions in supported languages. | Hungarian is outside the eight languages listed by Meta. Evaluate and review the release's language-use guidance before deploying it for Hungarian. |
 | [Llama 3.3 70B Instruct](https://huggingface.co/meta-llama/Llama-3.3-70B-Instruct) | Use as a higher-capacity text baseline in one of the model's eight supported languages. | Hungarian is outside the eight languages listed by Meta. Evaluate and review the release's language-use guidance before deploying it for Hungarian. |
 | [Mistral Large 4](https://huggingface.co/mistralai/Mistral-Large-4-1T-A52B) | The publisher reports coverage of all official EU languages and supports charts, technical diagrams and structured text generation. | Large accelerator footprint and special licensing for a company operating a model-as-a-service business. |
+
+<a name="model-anthropic-claude-sonnet-5-5"></a>
 
 <details>
 <summary>Claude Sonnet 5.5 — release details</summary>
@@ -538,6 +606,8 @@ Candidate for everyday drafting and revising customer-facing material in several
 - **Sources checked 2026-12-14:** [platform.claude.com/overview](https://platform.claude.com/docs/en/models/sonnet-5-5/overview) · [platform.claude.com/pricing](https://platform.claude.com/docs/en/about-claude/pricing) · [www.anthropic.com/sonnet](https://www.anthropic.com/claude/sonnet) · [platform.claude.com/overview](https://platform.claude.com/docs/en/models/overview) · [platform.claude.com/model-ids-and-versions](https://platform.claude.com/docs/en/about-claude/models/model-ids-and-versions) · [www.anthropic.com/commercial-terms](https://www.anthropic.com/legal/commercial-terms) · [www.anthropic.com/aup](https://www.anthropic.com/legal/aup) · [privacy.claude.com/7996866-how-long-do-you-store-my-organization-s-data](https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data)
 
 </details>
+
+<a name="model-cohere-command-a-03-2025"></a>
 
 <details>
 <summary>Command A (March 2025) — release details</summary>
@@ -565,6 +635,8 @@ Candidate for everyday drafting and revising customer-facing material in several
 
 </details>
 
+<a name="model-meta-llama-llama-3-2-3b-instruct"></a>
+
 <details>
 <summary>Llama 3.2 3B Instruct — release details</summary>
 
@@ -590,6 +662,8 @@ A compact text-only multilingual checkpoint with documented CPU measurements for
 
 </details>
 
+<a name="model-meta-llama-llama-3-3-70b-instruct"></a>
+
 <details>
 <summary>Llama 3.3 70B Instruct — release details</summary>
 
@@ -614,6 +688,8 @@ A large text-only multilingual instruction model for synthesis and code or reaso
 - **Sources checked 2026-12-14:** [huggingface.co/Llama-3.3-70B-Instruct](https://huggingface.co/meta-llama/Llama-3.3-70B-Instruct) · [console.groq.com/models](https://console.groq.com/docs/models) · [huggingface.co/LICENSE](https://huggingface.co/meta-llama/Llama-3.3-70B-Instruct/blob/main/LICENSE) · [huggingface.co/main](https://huggingface.co/meta-llama/Llama-3.3-70B-Instruct/tree/main) · [console.groq.com/quickstart](https://console.groq.com/docs/quickstart)
 
 </details>
+
+<a name="model-mistral-large-4"></a>
 
 <details>
 <summary>Mistral Large 4 — release details</summary>
@@ -641,6 +717,8 @@ Multimodal mixture-of-experts family with a trillion-scale checkpoint and adjust
 
 </details>
 
+[Back to task groups](#grouped-comparisons) · [Contents](#contents)
+
 ### Low-cost, high-volume work
 
 | Release | Why shortlist it | Main constraint |
@@ -652,6 +730,8 @@ Multimodal mixture-of-experts family with a trillion-scale checkpoint and adjust
 | [Ministral 3 8B Instruct](https://huggingface.co/mistralai/Ministral-3-8B-Instruct-2512) | A small GPU can support a local extraction prototype before the application sends any records to a provider. | Use benchmarks for the Instruct checkpoint. The separate Reasoning and Base variants have different scores. |
 | [GPT-6 Luna](https://developers.openai.com/api/docs/models/gpt-6-luna) | Low per-token charges make a labeled replay set practical for measuring routing accuracy across rare classes. | A strong software-engineering result does not establish reliable extraction from the portfolio's own messy inputs. |
 | [Qwen2.5 7B Instruct](https://huggingface.co/Qwen/Qwen2.5-7B-Instruct) | Its official GPTQ-Int4 profile provides a measured starting point for single-GPU deployment and task-budget estimates. | Quantization or aggressive context expansion can change accuracy. Re-test both on the target device. |
+
+<a name="model-anthropic-claude-haiku-5-5"></a>
 
 <details>
 <summary>Claude Haiku 5.5 — release details</summary>
@@ -674,6 +754,8 @@ Candidate for quick extraction and triage of customer records with well-defined 
 - **Sources checked 2026-12-14:** [platform.claude.com/overview](https://platform.claude.com/docs/en/models/haiku-5-5/overview) · [platform.claude.com/pricing](https://platform.claude.com/docs/en/about-claude/pricing) · [www.anthropic.com/haiku](https://www.anthropic.com/claude/haiku) · [platform.claude.com/model-ids-and-versions](https://platform.claude.com/docs/en/about-claude/models/model-ids-and-versions) · [www.anthropic.com/commercial-terms](https://www.anthropic.com/legal/commercial-terms) · [www.anthropic.com/aup](https://www.anthropic.com/legal/aup) · [privacy.claude.com/7996866-how-long-do-you-store-my-organization-s-data](https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data)
 
 </details>
+
+<a name="model-deepseek-v4-1-flash-1017"></a>
 
 <details>
 <summary>DeepSeek V4.1 Flash (1017) — release details</summary>
@@ -701,6 +783,8 @@ Long-context text and image model designed for lower-cost reasoning and frequent
 
 </details>
 
+<a name="model-google-gemma-4-e2b-it"></a>
+
 <details>
 <summary>Gemma 4 E2B IT — release details</summary>
 
@@ -724,6 +808,8 @@ A small instruction-tuned Gemma for short text, speech or visual tasks on an edg
 - **Sources checked 2026-12-14:** [huggingface.co/gemma-4-E2B-it](https://huggingface.co/google/gemma-4-E2B-it) · [gemma.ai/gemma-4](https://gemma.ai/models/gemma-4/) · [huggingface.co/gemma-4-E2B-it-qat-q4_0-gguf](https://huggingface.co/google/gemma-4-E2B-it-qat-q4_0-gguf) · [huggingface.co/main](https://huggingface.co/google/gemma-4-E2B-it-qat-q4_0-gguf/tree/main) · [huggingface.co/gemma-4-12B-it](https://huggingface.co/google/gemma-4-12B-it)
 
 </details>
+
+<a name="model-granite-4-0-h-tiny"></a>
 
 <details>
 <summary>Granite 4.0 H Tiny — release details</summary>
@@ -749,6 +835,8 @@ A small instruction-tuned Gemma for short text, speech or visual tasks on an edg
 
 </details>
 
+<a name="model-ministral-3-8b-instruct"></a>
+
 <details>
 <summary>Ministral 3 8B Instruct — release details</summary>
 
@@ -773,6 +861,8 @@ Compact instruction-tuned text and vision model designed for local and distribut
 
 </details>
 
+<a name="model-openai-gpt-6-luna"></a>
+
 <details>
 <summary>GPT-6 Luna — release details</summary>
 
@@ -794,6 +884,8 @@ Low-cost candidate for classifying incoming requests or extracting short structu
 - **Sources checked 2026-12-14:** [developers.openai.com/gpt-6-luna](https://developers.openai.com/api/docs/models/gpt-6-luna) · [openai.com/introducing-gpt-6-sol-and-luna](https://openai.com/index/introducing-gpt-6-sol-and-luna/) · [developers.openai.com/pricing](https://developers.openai.com/api/docs/pricing) · [developers.openai.com/changelog](https://developers.openai.com/api/docs/changelog) · [openai.com/services-agreement](https://openai.com/policies/services-agreement/) · [openai.com/usage-policies](https://openai.com/policies/usage-policies/) · [developers.openai.com/your-data](https://developers.openai.com/api/docs/guides/your-data) · [developers.openai.com/fast-mode](https://developers.openai.com/api/docs/guides/fast-mode)
 
 </details>
+
+<a name="model-qwen-qwen2-5-7b-instruct"></a>
 
 <details>
 <summary>Qwen2.5 7B Instruct — release details</summary>
@@ -818,6 +910,8 @@ A general instruction model for short answers, structured text and code helpers.
 - **Sources checked 2026-12-14:** [huggingface.co/Qwen2.5-7B-Instruct](https://huggingface.co/Qwen/Qwen2.5-7B-Instruct) · [huggingface.co/Qwen2.5-7B-Instruct-GPTQ-Int4](https://huggingface.co/Qwen/Qwen2.5-7B-Instruct-GPTQ-Int4) · [huggingface.co/main](https://huggingface.co/Qwen/Qwen2.5-7B-Instruct-GPTQ-Int4/tree/main) · [qwen.readthedocs.io/speed_benchmark.html](https://qwen.readthedocs.io/en/v2.5/benchmark/speed_benchmark.html) · [arxiv.org/2412.15115v1](https://arxiv.org/html/2412.15115v1)
 
 </details>
+
+[Back to task groups](#grouped-comparisons) · [Contents](#contents)
 
 <!-- END MODEL TABLES -->
 

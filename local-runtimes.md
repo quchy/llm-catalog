@@ -2,6 +2,21 @@
 
 Start with the model's exact checkpoint or packaged build. Hugging Face Hub distributes weights and model cards. A runtime such as Transformers, Ollama or llama.cpp loads those weights. Hugging Face Inference Providers offers remote inference through a Python client. [Hugging Face Hub](https://huggingface.co/docs/hub/models-the-hub) · [Inference Providers](https://huggingface.co/docs/inference-providers/en/index)
 
+## Contents
+
+- [Compare runtimes](#choose-a-runtime)
+- Local setup
+  - [Ollama](#ollama)
+  - [Hugging Face Transformers](#hugging-face-transformers)
+  - [llama.cpp](#llamacpp)
+  - [LM Studio](#lm-studio)
+  - [vLLM](#vllm)
+  - [SGLang](#sglang)
+- [Hosted Hugging Face Inference Providers](#hugging-face-inference-providers)
+- [Check the fit](#check-the-fit)
+- [Locally runnable models](#locally-runnable-models)
+- [Catalog overview](README.md#at-a-glance)
+
 ## Choose a runtime
 
 | Option | Execution | Python interface | When to use it |
@@ -97,3 +112,5 @@ This index is generated from [catalog.json](catalog.json). Each row links to the
 | <a name="model-qwen-qwen3-5-9b"></a>Qwen3.5 9B | 256k | [Weights](https://huggingface.co/Qwen/Qwen3.5-9B) · [Setup](https://huggingface.co/Qwen/Qwen3.5-9B) | [Transformers](#hugging-face-transformers), [SGLang](#sglang), [LM Studio](https://lmstudio.ai/models/qwen/qwen3.5-9b) | [`qwen3.5:9b`](https://ollama.com/library/qwen3.5:9b) |
 
 <!-- END LOCAL MODEL TABLE -->
+
+[Back to contents](#contents)
