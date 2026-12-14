@@ -38,6 +38,15 @@ MEMORY_BASES = {
     "published_guidance": "guidance",
     "documented_fit": "documented fit",
 }
+LOCAL_GUIDE = "local-runtimes.md"
+LOCAL_BEGIN = "<!-- BEGIN LOCAL MODEL TABLE -->"
+LOCAL_END = "<!-- END LOCAL MODEL TABLE -->"
+WEIGHT_RUNTIMES = {
+    "transformers": ("Transformers", "hugging-face-transformers"),
+    "llama_cpp": ("llama.cpp", "llamacpp"),
+    "vllm": ("vLLM", "vllm"),
+    "sglang": ("SGLang", "sglang"),
+}
 BEGIN = "<!-- BEGIN MODEL TABLES -->"
 END = "<!-- END MODEL TABLES -->"
 
@@ -199,6 +208,12 @@ def validate_record(model, edition, policy):
     require((weights is None) == (model["license"]["category"] == "hosted_terms"), "License category disagrees with weights")
     if weights is not None:
         strings(weights, "model_id runtime notes")
+        string_list(weights, "runtime_ids")
+        require(set(weights["runtime_ids"]) <= WEIGHT_RUNTIMES.keys(), "Unknown weights runtime ID")
+        if weights.get("lm_studio_url"):
+            listing = weights["lm_studio_url"]
+            url(listing)
+            require(urlsplit(listing).hostname in {"lmstudio.ai", "www.lmstudio.ai"}, "Invalid LM Studio listing")
         for field in ("url", "quickstart", "source"):
             url(weights[field])
         for field in ("download_gb", "ram_gb", "vram_gb"):
@@ -237,6 +252,7 @@ def validate_record(model, edition, policy):
 def validate(catalog):
     edition = date.fromisoformat(catalog["as_of"])
     require(catalog["schema_version"] == 1, "Unsupported schema")
+    require(catalog["local_runtime_guide"] == LOCAL_GUIDE, "Local runtime guide path disagrees with generator")
     validate_cost_policy(catalog["cost_policy"])
     models = catalog["models"]
     require(len(models) == catalog["release_count"], "Release count does not match records")
@@ -308,12 +324,41 @@ def table_cell(text):
     return text.replace("|", r"\|").replace("\n", " ")
 
 
+def brief_context(tokens):
+    if tokens is None:
+        return "unknown"
+    if tokens >= 1_048_576 and tokens % 1_048_576 == 0:
+        return f"{tokens // 1_048_576}M"
+    if tokens >= 1_000_000:
+        return f"{tokens / 1_000_000:.3g}M"
+    if tokens >= 1024 and tokens % 1024 == 0:
+        return f"{tokens // 1024}k"
+    if tokens >= 1000:
+        return f"{tokens / 1000:.3g}k"
+    return str(tokens)
+
+
+def local_model_anchor(model):
+    return "model-" + model["id"]
+
+
+def runtime_links(weights, guide=""):
+    links = [f"[{name}]({guide}#{anchor})" for name, anchor in
+             (WEIGHT_RUNTIMES[runtime_id] for runtime_id in weights["runtime_ids"])]
+    if weights.get("lm_studio_url"):
+        links.append(f"[LM Studio]({weights['lm_studio_url']})")
+    return ", ".join(links)
+
+
+def cost_amount_text(item):
+    if item["usd"] is None:
+        return "unknown"
+    amount = f"${item['usd']:.6f}".rstrip("0").rstrip(".")
+    return f"{amount} ({item['band']})"
+
+
 def cost_text(route):
-    parts = []
-    for key in COST_KEYS:
-        item = route["expected_cost"][key]
-        parts.append("unknown" if item["usd"] is None else f"${item['usd']:.6f}".rstrip("0").rstrip(".") + f" ({item['band']})")
-    return " / ".join(parts)
+    return " / ".join(cost_amount_text(route["expected_cost"][key]) for key in COST_KEYS)
 
 
 def source_label(entry):
@@ -372,6 +417,8 @@ def profile(m):
     w = m["weights"]
     if w:
         lines.append(f"- **Run locally:** [`{w['model_id']}`]({w['url']}) · [Runtime instructions]({w['quickstart']}). {w['runtime']}")
+        lines.append(f"- **Local options:** {runtime_links(w, LOCAL_GUIDE)}. "
+                     f"[Local setup index]({LOCAL_GUIDE}#{local_model_anchor(m)})")
         memory = ", ".join(f"{label} {w[field]:g} GB" for field, label in
                            (("download_gb", "artifact"), ("ram_gb", "RAM"), ("vram_gb", "VRAM")) if w[field] is not None)
         config = ", ".join(x for x in (w["precision"], f"{w['context_tokens']:,} tokens" if w["context_tokens"] else None) if x)
@@ -406,17 +453,21 @@ def brief_source(entry):
 
 def summary_rows(models):
     lines = ["", "## At a glance", "",
-             "USD estimates cover 1,000 requests totaling 2 million input and 200,000 output tokens. See the [S–XXL bands](#expected-cost). The first documented route with complete rates supplies the example. Popularity uses 30-day Hugging Face downloads or OpenRouter tokens for Dec 7–13, 2026 UTC. Profiles give measurement details and all provider prices.", "",
-             "| Release | Primary task | Providers and access | Context (tokens) | Priced provider | Input | Output | Overall | Popularity signal |",
-             "| --- | --- | --- | ---: | --- | ---: | ---: | ---: | --- |"]
+             "USD estimates cover 1,000 requests totaling 2 million input and 200,000 output tokens. See the [S–XXL bands](#expected-cost). The total names the first documented provider with complete rates. Popularity uses 30-day Hugging Face downloads or OpenRouter tokens for Dec 7–13, 2026 UTC. Profiles give measurement details and per-provider input and output costs.", "",
+             "| Release | Primary task | Providers and access | Context (tokens) | Overall cost | Popularity signal |",
+             "| --- | --- | --- | ---: | --- | --- |"]
     for group, task in GROUPS.items():
         for m in sorted((m for m in models if m["group"] == group), key=lambda m: m["name"]):
             sources = ", ".join(dict.fromkeys(brief_source(s) for s in m["access_sources"]))
             priced = next((r for r in m["routes"] if r["expected_cost"]["overall"]["usd"] is not None), None)
-            costs = cost_text(priced).split(" / ") if priced else ["unknown"] * 3
-            provider = priced["provider"] if priced else ("Unpublished" if m["routes"] else "Local compute")
-            window = format(m["context_tokens"], ",") if m["context_tokens"] else "unknown"
-            row = (m["name"], task, sources, window, provider, *costs, brief_popularity(m["popularity"]))
+            if priced:
+                cost = cost_amount_text(priced["expected_cost"]["overall"]) + f" · {priced['provider']}"
+            else:
+                cost = "Unpublished" if m["routes"] else "Local compute unpriced"
+            if m["weights"]:
+                sources += f", [Local setup]({LOCAL_GUIDE}#{local_model_anchor(m)})"
+            window = brief_context(m["context_tokens"])
+            row = (m["name"], task, sources, window, cost, brief_popularity(m["popularity"]))
             lines.append("| " + " | ".join(table_cell(cell) for cell in row) + " |")
     return lines
 
@@ -436,9 +487,36 @@ def tables(models):
     return "\n".join([*lines, "", END])
 
 
+def local_tables(models):
+    lines = [LOCAL_BEGIN, "",
+             "| Release | Context | Download and setup | Runtimes | Ollama packages |",
+             "| --- | ---: | --- | --- | --- |"]
+    for m in sorted(models, key=lambda model: (model["developer"], model["name"])):
+        weights = m["weights"]
+        if weights is None:
+            continue
+        model = f'<a name="{local_model_anchor(m)}"></a>{escape(m["name"])}'
+        setup = f"[Weights]({weights['url']}) · [Setup]({weights['quickstart']})"
+        ollama = ", ".join(f"[`{s['identifier']}`]({s['url']})" for s in m["access_sources"]
+                           if s["type"] == "ollama_local")
+        row = (model, brief_context(m["context_tokens"]), setup, runtime_links(weights), ollama or "—")
+        lines.append("| " + " | ".join(table_cell(cell) for cell in row) + " |")
+    return "\n".join([*lines, "", LOCAL_END])
+
+
+def refresh_tables(path, begin, end, rows, write):
+    current = path.read_text(encoding="utf-8")
+    require(current.count(begin) == current.count(end) == 1 and current.index(begin) < current.index(end),
+            f"Missing or ambiguous table markers in {path.name}")
+    rebuilt = current[:current.index(begin)] + rows + current[current.index(end) + len(end):]
+    if current != rebuilt:
+        require(write, f"{path.name} tables are stale. Run with --write-tables and review the diff.")
+        path.write_bytes(rebuilt.encode("utf-8"))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--write-tables", action="store_true", help="Refresh only the generated README tables")
+    parser.add_argument("--write-tables", action="store_true", help="Refresh the generated catalog and local-runtime tables")
     parser.add_argument("--group", choices=GROUPS)
     parser.add_argument("--tag", help="Exact secondary task tag")
     parser.add_argument("--access", choices=ACCESS)
@@ -456,14 +534,8 @@ def main():
     validate(catalog)
     models = catalog["models"]
     filter_checks(models)
-    guide = HERE / "README.md"
-    current = guide.read_text(encoding="utf-8")
-    require(current.count(BEGIN) == current.count(END) == 1 and current.index(BEGIN) < current.index(END),
-            "Missing or ambiguous README table markers")
-    rebuilt = current[:current.index(BEGIN)] + tables(models) + current[current.index(END) + len(END):]
-    if current != rebuilt:
-        require(args.write_tables, "README tables are stale. Run with --write-tables and review the diff.")
-        guide.write_text(rebuilt, encoding="utf-8")
+    refresh_tables(HERE / "README.md", BEGIN, END, tables(models), args.write_tables)
+    refresh_tables(HERE / LOCAL_GUIDE, LOCAL_BEGIN, LOCAL_END, local_tables(models), args.write_tables)
 
     if any(v is not None for v in (args.group, args.tag, args.access, args.provider, args.source, args.min_context_tokens, args.max_vram_gb)):
         selected = [m["id"] for m in models if matches(m, group=args.group, tag=args.tag, access=args.access,
@@ -471,7 +543,7 @@ def main():
                                                       min_context=args.min_context_tokens, max_vram=args.max_vram_gb)]
         print(json.dumps(selected))
     else:
-        print(f"Checked {len(models)} releases, {len(GROUPS)} groups, access filters and README tables.")
+        print(f"Checked {len(models)} releases, {len(GROUPS)} groups, access filters and generated tables.")
 
 
 if __name__ == "__main__":
