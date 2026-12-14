@@ -32,6 +32,12 @@ SOURCE_TYPES = {
     "ollama_cloud": "Ollama Cloud",
 }
 COST_KEYS = ("input", "output", "overall")
+MEMORY_KINDS = {"ram": "RAM", "vram": "VRAM", "unified": "unified memory", "system_unspecified": "memory"}
+MEMORY_BASES = {
+    "published_minimum": "published minimum",
+    "published_guidance": "guidance",
+    "documented_fit": "documented fit",
+}
 BEGIN = "<!-- BEGIN MODEL TABLES -->"
 END = "<!-- END MODEL TABLES -->"
 
@@ -131,6 +137,20 @@ def brief_popularity(signal):
     return f"{magnitude} {signal['unit']}"
 
 
+def validate_ollama_local(entry):
+    strings(entry, "package_publisher")
+    require(urlsplit(entry["url"]).path.endswith("/" + entry["identifier"]), "Registry URL and tag disagree")
+    require(not entry["identifier"].endswith("-cloud") and not entry["identifier"].endswith(":cloud"),
+            "Cloud tag marked as local")
+    require(number(entry["download_gb"]) and entry["download_gb"] > 0, "Invalid Ollama download size")
+    memory = entry["memory"]
+    if memory is not None:
+        require(number(memory["gb"]) and memory["gb"] > 0, "Invalid Ollama memory figure")
+        require(memory["kind"] in MEMORY_KINDS and memory["basis"] in MEMORY_BASES, "Invalid Ollama memory evidence")
+        strings(memory, "notes")
+        url(memory["source"])
+
+
 def validate_sources(model):
     entries = model["access_sources"]
     require(isinstance(entries, list) and entries, "Missing access sources")
@@ -147,7 +167,9 @@ def validate_sources(model):
             require(entry["provider"] == "Ollama" and urlsplit(entry["url"]).hostname == "ollama.com",
                     "Ollama tag needs a registry link")
             require(entry["how_to_use"] == "ollama run " + entry["identifier"], "Ollama command and tag disagree")
-            require(kind != "ollama_local" or model["weights"] is not None, "Local source needs weights")
+        if kind == "ollama_local":
+            require(model["weights"] is not None, "Local source needs weights")
+            validate_ollama_local(entry)
     weight_ids = [s["identifier"] for s in entries if s["type"] == "weight_download"]
     require(weight_ids == ([model["weights"]["model_id"]] if model["weights"] else []), "Weight source mismatch")
     api_ids = {(s["provider"], s["service"], s["identifier"]) for s in entries if s["type"] in ("direct_api", "managed_api")}
@@ -249,10 +271,14 @@ def matches(model, *, group=None, tag=None, access=None, provider=None, source=N
         return False
     if min_context is not None and (model["context_tokens"] is None or model["context_tokens"] < min_context):
         return False
-    if not any((not source or s["type"] == source) and (not provider or provider.casefold() in
-               (s["provider"].casefold(), s["service"].casefold())) for s in model["access_sources"]):
+    sources = [s for s in model["access_sources"] if (not source or s["type"] == source)
+               and (not provider or provider.casefold() in (s["provider"].casefold(), s["service"].casefold()))]
+    if not sources:
         return False
     if max_vram is not None:
+        if source in {"ollama_local", "ollama_cloud"} or (provider and provider.casefold() in {"ollama", "ollama local runtime", "ollama cloud"}):
+            return any(s["type"] == "ollama_local" and s["memory"] is not None
+                       and s["memory"]["kind"] == "vram" and s["memory"]["gb"] <= max_vram for s in sources)
         hardware = model["weights"]
         return bool(hardware and hardware["vram_scope"] == "inference"
                     and hardware["basis"] in {"measured", "publisher_guidance"}
@@ -266,6 +292,11 @@ def filter_checks(models):
     require(any(matches(m, provider="OCI Generative AI") for m in models), "No verified OCI route")
     require(any(matches(m, source="ollama_local", provider="Ollama") for m in models), "No verified local Ollama tag")
     require(all(not matches(m, source="ollama_local") for m in hosted), "Hosted-only release matched Ollama local")
+    require(all(matches(m, source="ollama_local") == any(s["type"] == "ollama_local" for s in m["access_sources"])
+                for m in models), "Ollama cloud and local filters disagree with sources")
+    require(not any(matches(m, source="ollama_local", max_vram=16) for m in models
+                    if all(s["type"] != "ollama_local" or s["memory"] is None for s in m["access_sources"])),
+            "Unverified Ollama memory matched a VRAM budget")
     small = [m for m in models if matches(m, max_vram=16)]
     require(len(small) >= 2, "Need two documented 16 GB inference configurations")
     for m in models:
@@ -293,6 +324,27 @@ def source_label(entry):
     return entry["provider"] + " (" + entry["service"] + ")" if entry["provider"] not in entry["service"] else entry["service"]
 
 
+def ollama_memory_text(entry):
+    memory = entry["memory"]
+    if memory is None:
+        return "Minimum unverified"
+    return f"{memory['gb']:g} GB {MEMORY_KINDS[memory['kind']]} {MEMORY_BASES[memory['basis']]}"
+
+
+def ollama_local_profile(entry):
+    summary = f"- **Ollama (local):** `{entry['how_to_use']}`. {entry['download_gb']:g} GB download. {ollama_memory_text(entry)}."
+    if entry["package_publisher"] != "Ollama":
+        summary += f" Community package by `{entry['package_publisher']}`."
+    if entry.get("package_notes"):
+        summary += " " + entry["package_notes"]
+    if entry["memory"] is not None:
+        memory = entry["memory"]
+        summary += " " + memory["notes"]
+        if memory["source"] != entry["url"]:
+            summary += f" [Memory source]({memory['source']})"
+    return f"{summary} [Ollama tag]({entry['url']})"
+
+
 def profile(m):
     # These details come from the same record as the comparison row.
     lines = ["", "<details>", f"<summary>{escape(m['name'])} — release details</summary>", "",
@@ -305,8 +357,10 @@ def profile(m):
     lines.append(f"- **Popularity signal:** {popularity_text(signal)}. {signal['interpretation']} "
                  f"[{signal['provider']}, {signal['as_of']}]({signal['source']})")
     for entry in m["access_sources"]:
-        if entry["type"].startswith("ollama_"):
-            lines.append(f"- **{source_label(entry)}:** `{entry['how_to_use']}`. [Registry tag]({entry['url']})")
+        if entry["type"] == "ollama_local":
+            lines.append(ollama_local_profile(entry))
+        elif entry["type"] == "ollama_cloud":
+            lines.append(f"- **Ollama Cloud:** `{entry['how_to_use']}`. [Ollama tag]({entry['url']})")
     for r in m["routes"]:
         p = r["pricing"]
         rates = " / ".join("unknown" if p[key] is None else f"${p[key]:g}" for key in ("input", "output"))
@@ -338,6 +392,9 @@ def profile(m):
 
 
 def brief_source(entry):
+    if entry["type"] == "ollama_local":
+        label = "Ollama (local)" if entry["package_publisher"] == "Ollama" else "Ollama (local, community)"
+        return f"[{label}]({entry['url']}) · {ollama_memory_text(entry)}"
     if entry["type"] in {"direct_api", "managed_api"}:
         if entry["provider"] == "Oracle":
             return "Oracle (OCI Generative AI)"
@@ -388,7 +445,7 @@ def main():
     parser.add_argument("--provider", help="Provider or service name, e.g. Oracle, OCI Generative AI, Ollama")
     parser.add_argument("--source", choices=SOURCE_TYPES)
     parser.add_argument("--min-context-tokens", type=int, help="Require a verified model context window at least this large")
-    parser.add_argument("--max-vram-gb", type=float, help="Require a documented GPU inference configuration in this budget")
+    parser.add_argument("--max-vram-gb", type=float, help="Require a documented GPU inference configuration in this budget. Select ollama_local to check the tag's VRAM.")
     args = parser.parse_args()
     if args.min_context_tokens is not None and args.min_context_tokens < 1:
         parser.error("--min-context-tokens requires a positive number")

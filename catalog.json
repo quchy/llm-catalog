@@ -771,7 +771,10 @@
           "identifier": "phi4-reasoning:14b-plus-q4_K_M",
           "url": "https://ollama.com/library/phi4-reasoning:14b-plus-q4_K_M",
           "how_to_use": "ollama run phi4-reasoning:14b-plus-q4_K_M",
-          "service": "Ollama local runtime"
+          "service": "Ollama local runtime",
+          "package_publisher": "Ollama",
+          "download_gb": 11.0,
+          "memory": null
         }
       ],
       "access": "weights_only"
@@ -888,7 +891,9 @@
         "https://mistral.ai/news/mistral-small-4/",
         "https://docs.mistral.ai/models/model-cards/mistral-small-4-0-26-03",
         "https://docs.mistral.ai/inference/quickstarts/send-your-first-request",
-        "https://docs.mistral.ai/inference/pricing"
+        "https://docs.mistral.ai/inference/pricing",
+        "https://ollama.com/frob/mistral-small-4:119b",
+        "https://huggingface.co/unsloth/Mistral-Small-4-119B-2603-GGUF"
       ],
       "verified": "2026-12-14",
       "popularity": {
@@ -917,6 +922,18 @@
           "identifier": "mistralai/Mistral-Small-4-119B-2603",
           "url": "https://huggingface.co/mistralai/Mistral-Small-4-119B-2603",
           "how_to_use": "Download the publisher checkpoint or its documented quantization and follow the weights quickstart for the supported runtime."
+        },
+        {
+          "type": "ollama_local",
+          "provider": "Ollama",
+          "identifier": "frob/mistral-small-4:119b",
+          "url": "https://ollama.com/frob/mistral-small-4:119b",
+          "how_to_use": "ollama run frob/mistral-small-4:119b",
+          "service": "Ollama local runtime",
+          "package_notes": "Community Q4_K_M conversion of Mistral Small 4 119B 2603 through Unsloth GGUF. The package maintainer lists vision support as a work in progress.",
+          "package_publisher": "frob",
+          "download_gb": 75,
+          "memory": null
         }
       ],
       "access": "api_and_weights"
@@ -1315,7 +1332,16 @@
           "identifier": "gpt-oss:120b",
           "url": "https://ollama.com/library/gpt-oss:120b",
           "how_to_use": "ollama run gpt-oss:120b",
-          "service": "Ollama local runtime"
+          "service": "Ollama local runtime",
+          "package_publisher": "Ollama",
+          "download_gb": 65.0,
+          "memory": {
+            "gb": 80,
+            "kind": "vram",
+            "basis": "documented_fit",
+            "source": "https://ollama.com/library/gpt-oss:120b",
+            "notes": "Ollama documents MXFP4 fitting on one 80 GB GPU. The context length and concurrency for that fit are unspecified."
+          }
         },
         {
           "type": "ollama_cloud",
@@ -1557,7 +1583,16 @@
           "identifier": "gpt-oss:20b",
           "url": "https://ollama.com/library/gpt-oss:20b",
           "how_to_use": "ollama run gpt-oss:20b",
-          "service": "Ollama local runtime"
+          "service": "Ollama local runtime",
+          "package_publisher": "Ollama",
+          "download_gb": 14.0,
+          "memory": {
+            "gb": 16,
+            "kind": "system_unspecified",
+            "basis": "published_guidance",
+            "source": "https://ollama.com/library/gpt-oss:20b",
+            "notes": "Ollama describes systems with 16 GB of memory for the MXFP4 model. It gives no separate VRAM, context length, or concurrency requirement."
+          }
         },
         {
           "type": "ollama_cloud",
@@ -1677,7 +1712,10 @@
           "identifier": "devstral-small-2:24b-instruct-2512-q4_K_M",
           "url": "https://ollama.com/library/devstral-small-2:24b-instruct-2512-q4_K_M",
           "how_to_use": "ollama run devstral-small-2:24b-instruct-2512-q4_K_M",
-          "service": "Ollama local runtime"
+          "service": "Ollama local runtime",
+          "package_publisher": "Ollama",
+          "download_gb": 15.0,
+          "memory": null
         }
       ],
       "access": "weights_only"
@@ -2114,7 +2152,10 @@
           "identifier": "qwen2.5-coder:7b-instruct",
           "url": "https://ollama.com/library/qwen2.5-coder:7b-instruct",
           "how_to_use": "ollama run qwen2.5-coder:7b-instruct",
-          "service": "Ollama local runtime"
+          "service": "Ollama local runtime",
+          "package_publisher": "Ollama",
+          "download_gb": 4.7,
+          "memory": null
         }
       ],
       "access": "weights_only"
@@ -2568,7 +2609,10 @@
           "identifier": "gemma3:4b-it-q4_K_M",
           "url": "https://ollama.com/library/gemma3:4b-it-q4_K_M",
           "how_to_use": "ollama run gemma3:4b-it-q4_K_M",
-          "service": "Ollama local runtime"
+          "service": "Ollama local runtime",
+          "package_publisher": "Ollama",
+          "download_gb": 3.4,
+          "memory": null
         }
       ],
       "access": "weights_only"
@@ -2679,7 +2723,10 @@
           "identifier": "gemma4:12b-it-q4_K_M",
           "url": "https://ollama.com/library/gemma4:12b-it-q4_K_M",
           "how_to_use": "ollama run gemma4:12b-it-q4_K_M",
-          "service": "Ollama local runtime"
+          "service": "Ollama local runtime",
+          "package_publisher": "Ollama",
+          "download_gb": 8.0,
+          "memory": null
         }
       ],
       "access": "weights_only"
@@ -3103,7 +3150,10 @@
           "identifier": "qwen3.5:9b",
           "url": "https://ollama.com/library/qwen3.5:9b",
           "how_to_use": "ollama run qwen3.5:9b",
-          "service": "Ollama local runtime"
+          "service": "Ollama local runtime",
+          "package_publisher": "Ollama",
+          "download_gb": 7.6,
+          "memory": null
         }
       ],
       "access": "weights_only"
@@ -3474,7 +3524,10 @@
           "identifier": "command-a:111b-03-2025-q4_K_M",
           "url": "https://ollama.com/library/command-a:111b-03-2025-q4_K_M",
           "how_to_use": "ollama run command-a:111b-03-2025-q4_K_M",
-          "service": "Ollama local runtime"
+          "service": "Ollama local runtime",
+          "package_publisher": "Ollama",
+          "download_gb": 67.0,
+          "memory": null
         }
       ],
       "access": "api_and_weights"
@@ -3587,7 +3640,10 @@
           "identifier": "llama3.2:3b-instruct-q4_K_M",
           "url": "https://ollama.com/library/llama3.2:3b-instruct-q4_K_M",
           "how_to_use": "ollama run llama3.2:3b-instruct-q4_K_M",
-          "service": "Ollama local runtime"
+          "service": "Ollama local runtime",
+          "package_publisher": "Ollama",
+          "download_gb": 2.0,
+          "memory": null
         }
       ],
       "access": "weights_only"
@@ -3744,7 +3800,10 @@
           "identifier": "llama3.3:70b-instruct-q4_K_M",
           "url": "https://ollama.com/library/llama3.3:70b-instruct-q4_K_M",
           "how_to_use": "ollama run llama3.3:70b-instruct-q4_K_M",
-          "service": "Ollama local runtime"
+          "service": "Ollama local runtime",
+          "package_publisher": "Ollama",
+          "download_gb": 43.0,
+          "memory": null
         }
       ],
       "access": "api_and_weights"
@@ -3894,7 +3953,8 @@
         "https://docs.mistral.ai/inference/quickstarts/send-your-first-request",
         "https://docs.mistral.ai/inference/pricing",
         "https://mistral.ai/news/mistral-large-4-oss/",
-        "https://huggingface.co/mistralai/Mistral-Large-4-1T-A52B/raw/main/config.json"
+        "https://huggingface.co/mistralai/Mistral-Large-4-1T-A52B/raw/main/config.json",
+        "https://ollama.com/orcarouter/Mistral-Large-4-1T-A52B:mix-256g"
       ],
       "verified": "2026-12-14",
       "popularity": {
@@ -3939,6 +3999,24 @@
           "url": "https://ollama.com/library/mistral-large-4:cloud",
           "how_to_use": "ollama run mistral-large-4:cloud",
           "service": "Ollama Cloud"
+        },
+        {
+          "type": "ollama_local",
+          "provider": "Ollama",
+          "identifier": "orcarouter/Mistral-Large-4-1T-A52B:mix-256g",
+          "url": "https://ollama.com/orcarouter/Mistral-Large-4-1T-A52B:mix-256g",
+          "how_to_use": "ollama run orcarouter/Mistral-Large-4-1T-A52B:mix-256g",
+          "service": "Ollama local runtime",
+          "package_notes": "Community mixed-precision conversion of Mistral Large 4. The package maintainer tested this tag in Ollama and specifies version 0.40.16 or later. Review the upstream model license before deployment.",
+          "package_publisher": "orcarouter",
+          "download_gb": 236.4,
+          "memory": {
+            "gb": 256,
+            "kind": "ram",
+            "basis": "documented_fit",
+            "source": "https://ollama.com/orcarouter/Mistral-Large-4-1T-A52B:mix-256g",
+            "notes": "The package maintainer reports a fit on a 256 GB CPU system or a Mac with 256 GB of unified memory. Context length for that fit is unspecified."
+          }
         }
       ],
       "access": "api_and_weights"
@@ -4294,7 +4372,10 @@
           "identifier": "deepseek-v4.1-flash:763b-a16b-1017-mxfp8",
           "url": "https://ollama.com/library/deepseek-v4.1-flash:763b-a16b-1017-mxfp8",
           "how_to_use": "ollama run deepseek-v4.1-flash:763b-a16b-1017-mxfp8",
-          "service": "Ollama local runtime"
+          "service": "Ollama local runtime",
+          "package_publisher": "Ollama",
+          "download_gb": 511.0,
+          "memory": null
         },
         {
           "type": "ollama_cloud",
@@ -4414,7 +4495,10 @@
           "identifier": "gemma4:e2b-it-q4_K_M",
           "url": "https://ollama.com/library/gemma4:e2b-it-q4_K_M",
           "how_to_use": "ollama run gemma4:e2b-it-q4_K_M",
-          "service": "Ollama local runtime"
+          "service": "Ollama local runtime",
+          "package_publisher": "Ollama",
+          "download_gb": 4.6,
+          "memory": null
         }
       ],
       "access": "weights_only"
@@ -4566,7 +4650,10 @@
           "identifier": "granite4:tiny-h",
           "url": "https://ollama.com/library/granite4:tiny-h",
           "how_to_use": "ollama run granite4:tiny-h",
-          "service": "Ollama local runtime"
+          "service": "Ollama local runtime",
+          "package_publisher": "Ollama",
+          "download_gb": 4.2,
+          "memory": null
         }
       ],
       "access": "api_and_weights"
@@ -4717,7 +4804,10 @@
           "identifier": "ministral-3:8b-instruct-2512-q4_K_M",
           "url": "https://ollama.com/library/ministral-3:8b-instruct-2512-q4_K_M",
           "how_to_use": "ollama run ministral-3:8b-instruct-2512-q4_K_M",
-          "service": "Ollama local runtime"
+          "service": "Ollama local runtime",
+          "package_publisher": "Ollama",
+          "download_gb": 6.0,
+          "memory": null
         }
       ],
       "access": "api_and_weights"
@@ -4990,7 +5080,10 @@
           "identifier": "qwen2.5:7b-instruct",
           "url": "https://ollama.com/library/qwen2.5:7b-instruct",
           "how_to_use": "ollama run qwen2.5:7b-instruct",
-          "service": "Ollama local runtime"
+          "service": "Ollama local runtime",
+          "package_publisher": "Ollama",
+          "download_gb": 4.7,
+          "memory": null
         }
       ],
       "access": "weights_only"
