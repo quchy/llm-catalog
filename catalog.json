@@ -361,7 +361,8 @@
           "unit": "%",
           "conditions": "Anthropic's release table reports agentic coding at xhigh effort.",
           "source": "https://www.anthropic.com/claude/fable",
-          "evidence": "source_reported"
+          "evidence": "source_reported",
+          "kind": "quality"
         },
         {
           "metric": "Fast mode output throughput",
@@ -369,7 +370,9 @@
           "unit": "× upper bound",
           "conditions": "Anthropic advertises up to 2.5 times the standard output tokens per second on this separately priced service. Completion time also includes the prompt and external tool calls.",
           "source": "https://platform.claude.com/docs/en/about-claude/pricing",
-          "evidence": "source_reported"
+          "evidence": "source_reported",
+          "kind": "relative_speed",
+          "speed_context": "Anthropic paid Fast mode vs. standard output throughput"
         }
       ],
       "performance_note": "The coding score measures task success. The advertised Fast mode multiple does not specify end-to-end request latency.",
@@ -598,7 +601,8 @@
           "unit": "%",
           "conditions": "DeepSeek 0813 publisher comparison, no tools. The same row reports 60.0 with tools.",
           "source": "https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro-0813",
-          "evidence": "source_reported"
+          "evidence": "source_reported",
+          "kind": "quality"
         },
         {
           "metric": "Terminal-Bench 2.1",
@@ -606,7 +610,8 @@
           "unit": "%",
           "conditions": "DeepSeek Harness minimal mode, maximum reasoning effort, temperature 1.0 and top-p 0.95 for public coding-agent tasks.",
           "source": "https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro-0813",
-          "evidence": "source_reported"
+          "evidence": "source_reported",
+          "kind": "quality"
         }
       ],
       "performance_note": "Compare the same harness, sampling and tool allowance. A long reasoning run can increase latency even at a low token rate.",
@@ -728,7 +733,8 @@
           "unit": "%",
           "conditions": "Microsoft release comparison, Phi-4-reasoning-plus row, open-source Eureka and internal evaluation suite.",
           "source": "https://huggingface.co/microsoft/Phi-4-reasoning-plus",
-          "evidence": "source_reported"
+          "evidence": "source_reported",
+          "kind": "quality"
         },
         {
           "metric": "GPQA Diamond",
@@ -736,7 +742,8 @@
           "unit": "%",
           "conditions": "Same published model comparison on graduate-level science questions.",
           "source": "https://huggingface.co/microsoft/Phi-4-reasoning-plus",
-          "evidence": "source_reported"
+          "evidence": "source_reported",
+          "kind": "quality"
         }
       ],
       "performance_note": "Microsoft reports roughly 50% more generated tokens on average than Phi-4-reasoning. The comparison offers no absolute tokens-per-second guarantee.",
@@ -879,7 +886,8 @@
           "unit": "score (0–1)",
           "conditions": "Publisher reports the reasoning-enabled checkpoint and approximately 1,600 output characters in this comparison.",
           "source": "https://huggingface.co/mistralai/Mistral-Small-4-119B-2603",
-          "evidence": "source_reported"
+          "evidence": "source_reported",
+          "kind": "quality"
         },
         {
           "metric": "Request throughput vs Mistral Small 3",
@@ -887,7 +895,9 @@
           "unit": "times baseline",
           "conditions": "Publisher claim for its throughput-optimized serving setup, separate from the latency-optimized experiment. Absolute throughput, batch size and hardware for this comparison were not specified.",
           "source": "https://mistral.ai/news/mistral-small-4/",
-          "evidence": "source_reported"
+          "evidence": "source_reported",
+          "kind": "relative_speed",
+          "speed_context": "request throughput vs. Mistral Small 3, throughput-optimized setup"
         }
       ],
       "performance_note": "Run both reasoning settings on the same fixtures and track output length, time to first token and completed-task latency.",
@@ -1056,7 +1066,8 @@
           "unit": "%",
           "conditions": "OpenAI launch evaluation of agentic terminal tasks. The score reflects the benchmark environment and model configuration.",
           "source": "https://openai.com/index/introducing-gpt-6-3-astra/",
-          "evidence": "source_reported"
+          "evidence": "source_reported",
+          "kind": "quality"
         },
         {
           "metric": "API serving-speed improvement",
@@ -1064,7 +1075,9 @@
           "unit": "%",
           "conditions": "OpenAI's launch announcement reports the serving-speed increase for Standard and Fast. It gives no absolute tokens per second or request-latency percentile.",
           "source": "https://openai.com/index/introducing-gpt-6-3-astra/",
-          "evidence": "source_reported"
+          "evidence": "source_reported",
+          "kind": "relative_speed",
+          "speed_context": "OpenAI serving speed, Standard and Fast tiers at launch"
         }
       ],
       "performance_note": "The task-completion score and the serving-speed change measure different properties. Determine application response time with representative prompts.",
@@ -1267,7 +1280,8 @@
           "unit": "%",
           "conditions": "OpenAI model card Table 3. High reasoning effort, no tools; publisher benchmark, no local reproduction.",
           "source": "https://arxiv.org/html/2508.10925v1",
-          "evidence": "source_reported"
+          "evidence": "source_reported",
+          "kind": "quality"
         },
         {
           "metric": "Token-level inference speed",
@@ -1275,7 +1289,9 @@
           "unit": "tokens/s",
           "conditions": "Oracle dedicated OAI_H100_X2 (two H100s), concurrency 1; synthetic variable-length generation with mean 480 input and 300 output tokens (standard deviations 240 and 150).",
           "source": "https://docs.oracle.com/en-us/iaas/Content/generative-ai/benchmark-openai-gpt-oss-120b.htm",
-          "evidence": "source_reported"
+          "evidence": "source_reported",
+          "kind": "output_throughput",
+          "speed_context": "Oracle dedicated, two H100s, concurrency 1"
         }
       ],
       "performance_note": "The Oracle speed measures a dedicated cluster; it cannot predict on-demand or local performance.",
@@ -1524,7 +1540,8 @@
           "unit": "%",
           "conditions": "OpenAI model card Table 3. High reasoning effort, no tools; publisher benchmark, no local reproduction.",
           "source": "https://arxiv.org/html/2508.10925v1",
-          "evidence": "source_reported"
+          "evidence": "source_reported",
+          "kind": "quality"
         },
         {
           "metric": "Hosted output token speed",
@@ -1532,7 +1549,9 @@
           "unit": "tokens/s",
           "conditions": "Groq production model listing, advertised serving speed on its infrastructure; batch size and prompt length are unspecified.",
           "source": "https://console.groq.com/docs/models",
-          "evidence": "source_reported"
+          "evidence": "source_reported",
+          "kind": "output_throughput",
+          "speed_context": "Groq advertised output speed"
         }
       ],
       "performance_note": "Hosted speed and the local 16 GB loading recipe describe different systems. Measure local decoding and time to first token.",
@@ -1685,7 +1704,8 @@
           "unit": "%",
           "conditions": "Mistral release comparison, 24B Small 2, benchmark issue resolution.",
           "source": "https://huggingface.co/mistralai/Devstral-Small-2-24B-Instruct-2512",
-          "evidence": "source_reported"
+          "evidence": "source_reported",
+          "kind": "quality"
         },
         {
           "metric": "SWE-bench Multilingual",
@@ -1693,7 +1713,8 @@
           "unit": "%",
           "conditions": "Same release and publisher evaluation, multilingual issue set.",
           "source": "https://huggingface.co/mistralai/Devstral-Small-2-24B-Instruct-2512",
-          "evidence": "source_reported"
+          "evidence": "source_reported",
+          "kind": "quality"
         }
       ],
       "performance_note": "Scaffold, tools and test setup affect issue-resolution scores. Interactive decoding speed was not measured here.",
@@ -1850,7 +1871,8 @@
           "unit": "%",
           "conditions": "OpenAI launch table at xhigh reasoning effort, using the public software-engineering benchmark.",
           "source": "https://openai.com/index/introducing-gpt-5-4-mini-and-nano/",
-          "evidence": "source_reported"
+          "evidence": "source_reported",
+          "kind": "quality"
         },
         {
           "metric": "Speed versus GPT-5 mini",
@@ -1858,7 +1880,9 @@
           "unit": "× lower bound",
           "conditions": "OpenAI reports more than twice the speed of GPT-5 mini at launch, without a universal tokens-per-second guarantee.",
           "source": "https://openai.com/index/introducing-gpt-5-4-mini-and-nano/",
-          "evidence": "source_reported"
+          "evidence": "source_reported",
+          "kind": "relative_speed",
+          "speed_context": "vs. GPT-5 mini at launch, per OpenAI"
         }
       ],
       "performance_note": "The runtime depends on the edit size, reasoning effort and number of tools. Compare the same snapshot on a fixed set of patches.",
@@ -2014,7 +2038,8 @@
           "unit": "Elo",
           "conditions": "OpenAI reports blind pairwise human preferences between interactive 3D browser experiences generated from the same prompt.",
           "source": "https://openai.com/index/introducing-gpt-6-2-astra-sol/",
-          "evidence": "source_reported"
+          "evidence": "source_reported",
+          "kind": "quality"
         },
         {
           "metric": "Fast service tier advertised speedup",
@@ -2022,7 +2047,9 @@
           "unit": "× upper bound",
           "conditions": "General OpenAI Fast tier maximum versus Standard. The provider gives this service-wide ceiling without a model-specific throughput measurement.",
           "source": "https://developers.openai.com/api/docs/guides/fast-mode",
-          "evidence": "source_reported"
+          "evidence": "source_reported",
+          "kind": "relative_speed",
+          "speed_context": "OpenAI Fast vs. Standard, advertised tier-wide ceiling"
         }
       ],
       "performance_note": "Elo is relative to the models in this comparison. Ultrafast is a separately priced service and availability depends on the account and region.",
@@ -2130,7 +2157,8 @@
           "unit": "%",
           "conditions": "Qwen2.5-Coder technical report, Table 16, instruction-tuned checkpoint, EvalPlus evaluation harness; this is the HumanEval column, not HumanEval+.",
           "source": "https://arxiv.org/html/2409.12186v3",
-          "evidence": "source_reported"
+          "evidence": "source_reported",
+          "kind": "quality"
         },
         {
           "metric": "HumanEval+",
@@ -2138,7 +2166,8 @@
           "unit": "%",
           "conditions": "Same publisher Table 16, stricter EvalPlus HumanEval+ tests on the 7B instruction-tuned checkpoint.",
           "source": "https://arxiv.org/html/2409.12186v3",
-          "evidence": "source_reported"
+          "evidence": "source_reported",
+          "kind": "quality"
         }
       ],
       "performance_note": "Do not transfer the general Qwen2.5-7B model's GPTQ speed or VRAM measurements to this GGUF coding release.",
@@ -2293,7 +2322,8 @@
           "unit": "%",
           "conditions": "Anthropic's Fable comparison table gives this score for Opus 5.5 on visual chart recognition without tools.",
           "source": "https://www.anthropic.com/claude/fable",
-          "evidence": "source_reported"
+          "evidence": "source_reported",
+          "kind": "quality"
         },
         {
           "metric": "Fast mode output throughput",
@@ -2301,7 +2331,9 @@
           "unit": "× upper bound",
           "conditions": "Anthropic advertises up to 2.5 times the standard output tokens per second on this separately priced service. Completion time also includes the prompt and external tool calls.",
           "source": "https://platform.claude.com/docs/en/about-claude/pricing",
-          "evidence": "source_reported"
+          "evidence": "source_reported",
+          "kind": "relative_speed",
+          "speed_context": "Anthropic paid Fast mode vs. standard output throughput"
         }
       ],
       "performance_note": "The chart score covers one visual task. Evaluate OCR, factual entailment and performance for the intended sector separately.",
@@ -2475,7 +2507,8 @@
           "unit": "%",
           "conditions": "Cohere Labs publication, released July 2025 Vision model on the document visual question-answering evaluation.",
           "source": "https://huggingface.co/blog/CohereLabs/introducing-command-a-vision-07-2025",
-          "evidence": "source_reported"
+          "evidence": "source_reported",
+          "kind": "quality"
         },
         {
           "metric": "ChartQA",
@@ -2483,7 +2516,8 @@
           "unit": "%",
           "conditions": "Same published model comparison on the chart question-answering evaluation.",
           "source": "https://huggingface.co/blog/CohereLabs/introducing-command-a-vision-07-2025",
-          "evidence": "source_reported"
+          "evidence": "source_reported",
+          "kind": "quality"
         }
       ],
       "performance_note": "Recheck on the actual scan quality, language and page layout. Neither chart accuracy nor DocVQA measures pipeline latency.",
@@ -2600,7 +2634,8 @@
           "unit": "%",
           "conditions": "Google's multimodal evaluation table, Gemma 3 instruction-tuned 4B checkpoint. This is the publisher's model result, not a local GGUF evaluation.",
           "source": "https://gemma.ai/models/gemma-3/",
-          "evidence": "source_reported"
+          "evidence": "source_reported",
+          "kind": "quality"
         }
       ],
       "performance_note": "Quality is reported for the named instruction-tuned release. Measure latency and task quality again with the exact quantization, projector, device, and prompt size.",
@@ -2712,7 +2747,8 @@
           "unit": "%",
           "conditions": "Google instruction-tuned release evaluation, LiveCodeBench version 6. The published full-model score is not a Q4_0 GPU measurement.",
           "source": "https://huggingface.co/google/gemma-4-12B-it",
-          "evidence": "source_reported"
+          "evidence": "source_reported",
+          "kind": "quality"
         },
         {
           "metric": "MMMU Pro",
@@ -2720,7 +2756,8 @@
           "unit": "%",
           "conditions": "Google's vision evaluation for the instruction-tuned checkpoint; no test on the quantized artifact is implied.",
           "source": "https://huggingface.co/google/gemma-4-12B-it",
-          "evidence": "source_reported"
+          "evidence": "source_reported",
+          "kind": "quality"
         }
       ],
       "performance_note": "Quality is reported for the named instruction-tuned release. Measure latency and task quality again with the exact quantization, projector, device, and prompt size.",
@@ -2879,7 +2916,8 @@
           "unit": "%",
           "conditions": "Google model card: information synthesis from scientific charts, evaluated without tools.",
           "source": "https://deepmind.google/models/model-cards/gemini-3-8-flash/",
-          "evidence": "source_reported"
+          "evidence": "source_reported",
+          "kind": "quality"
         }
       ],
       "performance_note": "This chart benchmark differs from Gemini 4 Neon's cited graph-traversal task. Test scans, timestamps and non-English text in the target workload.",
@@ -3036,7 +3074,8 @@
           "unit": "% F1",
           "conditions": "Google model card: breadth-first graph traversal using prompts between 256K and 1M tokens. F1 measures the predicted set against the reference.",
           "source": "https://deepmind.google/models/model-cards/gemini-4-neon/",
-          "evidence": "source_reported"
+          "evidence": "source_reported",
+          "kind": "quality"
         }
       ],
       "performance_note": "Long-context graph traversal is a targeted evaluation. Measure figure grounding, citations and end-to-end latency for the intended document pack.",
@@ -3145,7 +3184,8 @@
           "unit": "%",
           "conditions": "Qwen3.5-9B column in the publisher vision-language evaluation table. Score reflects that model's evaluation setup.",
           "source": "https://huggingface.co/Qwen/Qwen3.5-9B",
-          "evidence": "source_reported"
+          "evidence": "source_reported",
+          "kind": "quality"
         },
         {
           "metric": "MMLongBench-Doc",
@@ -3153,7 +3193,8 @@
           "unit": "score",
           "conditions": "Publisher visual-document evaluation for the named 9B checkpoint; compare within this table only.",
           "source": "https://huggingface.co/Qwen/Qwen3.5-9B",
-          "evidence": "source_reported"
+          "evidence": "source_reported",
+          "kind": "quality"
         }
       ],
       "performance_note": "Time-to-first-token depends on image resolution, frame sampling and text context. No exact local speed profile was verified.",
@@ -3307,7 +3348,8 @@
           "unit": "%",
           "conditions": "Unity reported completion of multi-step tasks in its own benchmark, reopening projects and verifying the result at runtime. Anthropic published the customer result.",
           "source": "https://www.anthropic.com/claude/sonnet",
-          "evidence": "source_reported"
+          "evidence": "source_reported",
+          "kind": "quality"
         },
         {
           "metric": "Box workflow speedup",
@@ -3315,7 +3357,9 @@
           "unit": "×",
           "conditions": "Box reports its own sensitive-work evaluation compared with Sonnet 5 on Anthropic's release page. Request sizes and latency percentiles were not published.",
           "source": "https://www.anthropic.com/claude/sonnet",
-          "evidence": "source_reported"
+          "evidence": "source_reported",
+          "kind": "relative_speed",
+          "speed_context": "Box workflow vs. Sonnet 5"
         }
       ],
       "performance_note": "These customer-reported results describe different workloads. Assess multilingual drafts with native-language reviewers and a project glossary.",
@@ -3490,7 +3534,8 @@
           "unit": "%",
           "conditions": "Cohere technical report, academic evaluation using the simple-evals implementation.",
           "source": "https://arxiv.org/pdf/2504.00698",
-          "evidence": "source_reported"
+          "evidence": "source_reported",
+          "kind": "quality"
         },
         {
           "metric": "Time to first token",
@@ -3498,7 +3543,9 @@
           "unit": "s",
           "conditions": "Oracle dedicated cluster, one LARGE_COHERE_V3 unit, concurrency 1, regions except Riyadh and Dubai. Random-length workload: input mean 480 tokens (SD 240), output mean 300 (SD 150).",
           "source": "https://docs.oracle.com/en-us/iaas/Content/generative-ai/benchmark-cohere-command-a-03-2025.htm",
-          "evidence": "source_reported"
+          "evidence": "source_reported",
+          "kind": "time_to_first_token",
+          "speed_context": "Oracle dedicated, one LARGE_COHERE_V3 unit, concurrency 1"
         },
         {
           "metric": "Per-stream token generation",
@@ -3506,7 +3553,9 @@
           "unit": "tokens/s",
           "conditions": "Oracle dedicated cluster, one LARGE_COHERE_V3 unit, concurrency 1, regions except Riyadh and Dubai. Random-length workload: input mean 480 tokens (SD 240), output mean 300 (SD 150).",
           "source": "https://docs.oracle.com/en-us/iaas/Content/generative-ai/benchmark-cohere-command-a-03-2025.htm",
-          "evidence": "source_reported"
+          "evidence": "source_reported",
+          "kind": "output_throughput",
+          "speed_context": "Oracle dedicated, one LARGE_COHERE_V3 unit, concurrency 1"
         }
       ],
       "performance_note": "OCI numbers describe one measured dedicated configuration. Shared on-demand API latency and local performance can differ.",
@@ -3635,7 +3684,8 @@
           "unit": "%",
           "conditions": "Official Llama 3.2 3B BF16 instruction-tuned column, zero-shot averaged prompt/instruction loose/strict accuracy.",
           "source": "https://huggingface.co/meta-llama/Llama-3.2-3B-Instruct",
-          "evidence": "source_reported"
+          "evidence": "source_reported",
+          "kind": "quality"
         },
         {
           "metric": "Decode throughput",
@@ -3643,7 +3693,9 @@
           "unit": "tokens/s",
           "conditions": "Meta measured the 3B BF16 baseline on a OnePlus 12 ARM CPU, ExecuTorch and adb binary; mobile-device result, not a laptop benchmark.",
           "source": "https://huggingface.co/meta-llama/Llama-3.2-3B-Instruct",
-          "evidence": "source_reported"
+          "evidence": "source_reported",
+          "kind": "output_throughput",
+          "speed_context": "OnePlus 12 CPU, BF16, ExecuTorch"
         },
         {
           "metric": "Time to first token",
@@ -3651,7 +3703,9 @@
           "unit": "s",
           "conditions": "Same OnePlus 12 BF16 ExecuTorch experiment, prompt length 64.",
           "source": "https://huggingface.co/meta-llama/Llama-3.2-3B-Instruct",
-          "evidence": "source_reported"
+          "evidence": "source_reported",
+          "kind": "time_to_first_token",
+          "speed_context": "OnePlus 12 CPU, BF16, ExecuTorch, 64-token prompt"
         }
       ],
       "performance_note": "The Android reference is a measured CPU baseline. Quantized mobile checkpoints publish different results and context limits.",
@@ -3788,7 +3842,8 @@
           "unit": "%",
           "conditions": "Meta instruction-tuned table, zero-shot, exact match across its multilingual grade-school math benchmark.",
           "source": "https://huggingface.co/meta-llama/Llama-3.3-70B-Instruct",
-          "evidence": "source_reported"
+          "evidence": "source_reported",
+          "kind": "quality"
         },
         {
           "metric": "HumanEval",
@@ -3796,7 +3851,8 @@
           "unit": "%",
           "conditions": "Meta instruction-tuned table, zero-shot pass@1, release evaluation.",
           "source": "https://huggingface.co/meta-llama/Llama-3.3-70B-Instruct",
-          "evidence": "source_reported"
+          "evidence": "source_reported",
+          "kind": "quality"
         },
         {
           "metric": "Hosted output token speed",
@@ -3804,7 +3860,9 @@
           "unit": "tokens/s",
           "conditions": "Groq Enterprise production listing for llama-3.3-70b-versatile. Prompt length and batch size are unspecified; this is not local performance.",
           "source": "https://console.groq.com/docs/models",
-          "evidence": "source_reported"
+          "evidence": "source_reported",
+          "kind": "output_throughput",
+          "speed_context": "Groq Enterprise advertised output speed"
         }
       ],
       "performance_note": "The publisher benchmark covers selected languages. Groq's advertised token speed applies to the hosted service and cannot size local accelerators.",
@@ -3986,7 +4044,8 @@
           "unit": "%",
           "conditions": "Mistral reports the released checkpoint on the external Coding Agent Index in the open-weight release announcement.",
           "source": "https://mistral.ai/news/mistral-large-4-oss/",
-          "evidence": "source_reported"
+          "evidence": "source_reported",
+          "kind": "quality"
         },
         {
           "metric": "FinWorkBench (Finch)",
@@ -3994,7 +4053,8 @@
           "unit": "%",
           "conditions": "Publisher-reported finance-workflow benchmark of the released checkpoint.",
           "source": "https://mistral.ai/news/mistral-large-4-oss/",
-          "evidence": "source_reported"
+          "evidence": "source_reported",
+          "kind": "quality"
         }
       ],
       "performance_note": "These results measure code and finance workflows. They do not measure Hungarian document extraction or authorization reliability.",
@@ -4186,7 +4246,8 @@
           "unit": "%",
           "conditions": "HubSpot reported the mean of three runs on its simulated CRM portals. The result appears on Anthropic's product page.",
           "source": "https://www.anthropic.com/claude/haiku",
-          "evidence": "source_reported"
+          "evidence": "source_reported",
+          "kind": "quality"
         },
         {
           "metric": "Asana inference speed per agent turn",
@@ -4194,7 +4255,9 @@
           "unit": "× upper bound",
           "conditions": "Asana reported up to this speedup per turn in its AI Teammates evaluation versus its undisclosed production model. End-to-end task latency is a separate measurement.",
           "source": "https://www.anthropic.com/claude/haiku",
-          "evidence": "source_reported"
+          "evidence": "source_reported",
+          "kind": "relative_speed",
+          "speed_context": "per agent turn vs. Asana’s undisclosed production model"
         }
       ],
       "performance_note": "These figures come from separate customer systems and baselines. Measure false-positive rates and end-to-end latency on the intended queue.",
@@ -4366,7 +4429,8 @@
           "unit": "%",
           "conditions": "October 17 release, all modalities, without tools. Its text-only subset scored 44.0.",
           "source": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017",
-          "evidence": "source_reported"
+          "evidence": "source_reported",
+          "kind": "quality"
         },
         {
           "metric": "DeepSWE v1.1",
@@ -4374,7 +4438,8 @@
           "unit": "%",
           "conditions": "Publisher result for the 1017 checkpoint using the Mini-SWE-V2 harness.",
           "source": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017",
-          "evidence": "source_reported"
+          "evidence": "source_reported",
+          "kind": "quality"
         }
       ],
       "performance_note": "The publisher reports shorter task execution than the prior checkpoint. Measure absolute latency for this build and workload; earlier Flash hardware benchmarks may describe different weights.",
@@ -4510,7 +4575,8 @@
           "unit": "%",
           "conditions": "Google instruction-tuned release evaluation, LiveCodeBench version 6. The published full-model score is not a Q4_0 GPU measurement.",
           "source": "https://huggingface.co/google/gemma-4-12B-it",
-          "evidence": "source_reported"
+          "evidence": "source_reported",
+          "kind": "quality"
         },
         {
           "metric": "MMMU Pro",
@@ -4518,7 +4584,8 @@
           "unit": "%",
           "conditions": "Google's vision evaluation for the instruction-tuned checkpoint; no test on the quantized artifact is implied.",
           "source": "https://huggingface.co/google/gemma-4-12B-it",
-          "evidence": "source_reported"
+          "evidence": "source_reported",
+          "kind": "quality"
         }
       ],
       "performance_note": "Quality is reported for the named instruction-tuned release. Measure latency and task quality again with the exact quantization, projector, device, and prompt size.",
@@ -4659,7 +4726,8 @@
           "unit": "%",
           "conditions": "IBM instruction-model evaluation table, H Tiny MoE column, five-shot chain-of-thought.",
           "source": "https://huggingface.co/ibm-granite/granite-4.0-h-tiny",
-          "evidence": "source_reported"
+          "evidence": "source_reported",
+          "kind": "quality"
         },
         {
           "metric": "BFCL v3",
@@ -4667,7 +4735,8 @@
           "unit": "%",
           "conditions": "IBM instruction-model table, H Tiny MoE column, Berkeley Function Calling Leaderboard v3.",
           "source": "https://huggingface.co/ibm-granite/granite-4.0-h-tiny",
-          "evidence": "source_reported"
+          "evidence": "source_reported",
+          "kind": "quality"
         }
       ],
       "performance_note": "Scores apply to the instruction-tuned 7B checkpoint. Its separately named base weights have different performance.",
@@ -4819,7 +4888,8 @@
           "unit": "score (0–1)",
           "conditions": "Instruct comparison table, 8B checkpoint only.",
           "source": "https://huggingface.co/mistralai/Ministral-3-8B-Instruct-2512",
-          "evidence": "source_reported"
+          "evidence": "source_reported",
+          "kind": "quality"
         },
         {
           "metric": "MM MTBench",
@@ -4827,7 +4897,8 @@
           "unit": "score",
           "conditions": "Instruct comparison table for the 8B vision-language checkpoint.",
           "source": "https://huggingface.co/mistralai/Ministral-3-8B-Instruct-2512",
-          "evidence": "source_reported"
+          "evidence": "source_reported",
+          "kind": "quality"
         }
       ],
       "performance_note": "Compare agreement on representative scans and short outputs before using raw tokens per second as a selection criterion.",
@@ -4991,7 +5062,8 @@
           "unit": "%",
           "conditions": "OpenAI evaluated Luna at max reasoning effort on long-horizon software-engineering tasks. This is a task-completion benchmark.",
           "source": "https://openai.com/index/introducing-gpt-6-sol-and-luna/",
-          "evidence": "source_reported"
+          "evidence": "source_reported",
+          "kind": "quality"
         },
         {
           "metric": "Fast service tier advertised speedup",
@@ -4999,7 +5071,9 @@
           "unit": "× upper bound",
           "conditions": "General OpenAI Fast tier maximum versus Standard. The provider gives this service-wide ceiling without a model-specific throughput measurement.",
           "source": "https://developers.openai.com/api/docs/guides/fast-mode",
-          "evidence": "source_reported"
+          "evidence": "source_reported",
+          "kind": "relative_speed",
+          "speed_context": "OpenAI Fast vs. Standard, advertised tier-wide ceiling"
         }
       ],
       "performance_note": "A maximum-effort benchmark is a poor proxy for a short classification request. Measure class-level accuracy and end-to-end p95 in the target service.",
@@ -5107,7 +5181,8 @@
           "unit": "%",
           "conditions": "Qwen2.5 technical report, comparison of 7B instruction-tuned checkpoints. Score belongs to the publisher's standard model evaluation; it was not remeasured at GPTQ-Int4.",
           "source": "https://arxiv.org/html/2412.15115v1",
-          "evidence": "source_reported"
+          "evidence": "source_reported",
+          "kind": "quality"
         },
         {
           "metric": "Inference speed",
@@ -5115,7 +5190,9 @@
           "unit": "tokens/s",
           "conditions": "Transformers 4.46.0, single NVIDIA A100 80 GB, GPTQ-Int4, batch 1, 6,144 input tokens and 2,048 generated. Same row reports 6.52 GB GPU memory.",
           "source": "https://qwen.readthedocs.io/en/v2.5/benchmark/speed_benchmark.html",
-          "evidence": "source_reported"
+          "evidence": "source_reported",
+          "kind": "output_throughput",
+          "speed_context": "one A100 80 GB, GPTQ-Int4, batch 1, 6,144 input tokens"
         }
       ],
       "performance_note": "Use this benchmark to plan memory validation. Compare speed locally using the same input and output lengths.",

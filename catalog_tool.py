@@ -31,6 +31,18 @@ SOURCE_TYPES = {
     "ollama_local": "Ollama local",
     "ollama_cloud": "Ollama Cloud",
 }
+# Preferred speed evidence first. The units retain the bounds recorded by the source.
+SPEED_FORMATS = {
+    "output_throughput": {"tokens/s": "{} tokens/s"},
+    "time_to_first_token": {"s": "{} s to first token", "ms": "{} ms to first token"},
+    "relative_speed": {
+        "× upper bound": "up to {}×",
+        "× lower bound": "more than {}×",
+        "×": "{}×",
+        "times baseline": "{}×",
+        "%": "{}% increase",
+    },
+}
 COST_KEYS = ("input", "output", "overall")
 MEMORY_KINDS = {"ram": "RAM", "vram": "VRAM", "unified": "unified memory", "system_unspecified": "memory"}
 MEMORY_BASES = {
@@ -243,7 +255,11 @@ def validate_record(model, edition, policy):
 
     require(isinstance(model["performance"], list), "Invalid benchmark list")
     for result in model["performance"]:
-        strings(result, "metric unit conditions")
+        strings(result, "metric unit conditions kind")
+        if result["kind"] != "quality":
+            require(result["kind"] in SPEED_FORMATS, "Unknown performance measurement kind")
+            require(result["unit"] in SPEED_FORMATS[result["kind"]], "Invalid speed measurement unit")
+            strings(result, "speed_context")
         require(number(result["value"]), "Invalid benchmark value")
         require(result["evidence"] in {"source_reported", "q_solutions_measured"}, "Missing evidence type")
         url(result["source"])
@@ -452,6 +468,33 @@ def brief_source(entry):
     return source_label(entry)
 
 
+def brief_benchmarks(performance):
+    quality = [result for result in performance if result["kind"] == "quality"]
+    links = []
+    for result in quality[:2]:
+        unit = result["unit"]
+        score = f"{result['value']}{'' if unit.startswith('%') else ' '}{unit}"
+        links.append(f"[{result['metric']} {score}]({result['source']})")
+    return "<br>".join(links) or "No benchmark data"
+
+
+def brief_speed(performance):
+    for kind, formats in SPEED_FORMATS.items():
+        for result in performance:
+            if result["kind"] == kind:
+                speed = formats[result["unit"]].format(result["value"])
+                return f"[{speed}]({result['source']}) · {result['speed_context']}"
+    return "No speed data"
+
+
+def overall_cost(routes):
+    for route in routes:
+        overall = route["expected_cost"]["overall"]
+        if overall["usd"] is not None:
+            return f"{cost_amount_text(overall)} · {route['provider']}"
+    return "Unpublished" if routes else "Local compute unpriced"
+
+
 def summary_rows(models):
     lines = ["", "## At a glance", "",
              "USD estimates cover 1,000 requests totaling 2 million input and 200,000 output tokens. See the [S–XXL bands](#expected-cost). The total names the first documented provider with complete rates. Popularity uses 30-day Hugging Face downloads or OpenRouter tokens for Dec 7–13, 2026 UTC. Profiles give measurement details and per-provider input and output costs.", "",
@@ -460,16 +503,11 @@ def summary_rows(models):
     for group, task in GROUPS.items():
         for m in sorted((m for m in models if m["group"] == group), key=lambda m: m["name"]):
             sources = ", ".join(dict.fromkeys(brief_source(s) for s in m["access_sources"]))
-            priced = next((r for r in m["routes"] if r["expected_cost"]["overall"]["usd"] is not None), None)
-            if priced:
-                cost = cost_amount_text(priced["expected_cost"]["overall"]) + f" · {priced['provider']}"
-            else:
-                cost = "Unpublished" if m["routes"] else "Local compute unpriced"
             if m["weights"]:
                 sources += f", [Local setup]({LOCAL_GUIDE}#{model_anchor(m)})"
             window = brief_context(m["context_tokens"])
             release = f"[{m['name']}](#{model_anchor(m)})"
-            row = (release, task, sources, window, cost, brief_popularity(m["popularity"]))
+            row = (release, task, sources, window, overall_cost(m["routes"]), brief_popularity(m["popularity"]))
             lines.append("| " + " | ".join(table_cell(cell) for cell in row) + " |")
     return lines
 
@@ -479,14 +517,22 @@ def tables(models):
     for title in GROUPS.values():
         anchor = re.sub(r"[^a-z0-9 -]", "", title.lower()).replace(" ", "-")
         lines.append(f"- [{title}](#{anchor})")
+    lines.extend(["", "Each row links up to two quality scores in catalog order. Compare scores from the same "
+                  "benchmark and version. Speed shows output tokens per second when available, followed in "
+                  "priority by time to first token and relative speedups. Cost covers the [same 1,000 requests]"
+                  "(#expected-cost) as the overview. The speed measurement and price can use different providers "
+                  "or service tiers."])
     for group, title in GROUPS.items():
-        lines.extend(["", f"### {title}", "", "| Release | Why shortlist it | Main constraint |",
-                      "| --- | --- | --- |"])
+        lines.extend(["", f"### {title}", "",
+                      "| Release | Why shortlist it | Main constraint | Benchmarks | Speed | Cost |",
+                      "| --- | --- | --- | --- | --- | --- |"])
         members = sorted((m for m in models if m["group"] == group), key=lambda m: (m["developer"], m["name"]))
         for m in members:
             reference = m["weights"]["url"] if m["weights"] else m["routes"][0]["source"]
-            name = f"[{table_cell(m['name'])}]({reference})"
-            lines.append(f"| {name} | {table_cell(m['strength'])} | {table_cell(m['limitation'])} |")
+            name = f"[{m['name']}]({reference})"
+            row = (name, m["strength"], m["limitation"], brief_benchmarks(m["performance"]),
+                   brief_speed(m["performance"]), overall_cost(m["routes"]))
+            lines.append("| " + " | ".join(table_cell(cell) for cell in row) + " |")
         for m in members:
             lines.extend(profile(m))
         lines.extend(["", "[Back to task groups](#grouped-comparisons) · [Contents](#contents)"])
