@@ -33,7 +33,7 @@ Compares coding agents across several repository and terminal evaluations.
 - **Limitation.** An aggregate can hide a weak component. Check the index edition behind a release score before comparing it with the current leaderboard.
 - **Sources.** [Index methodology](https://artificialanalysis.ai/methodology/coding-agents-benchmarking)
 
-**Catalog results** · [Mistral Large 4](README.md#model-mistral-large-4)
+**Catalog results** · [Mistral Large 4](models/mistral-large-4.md)
 
 <a name="benchmark-bfcl-v3"></a>
 
@@ -46,7 +46,7 @@ Tests whether a model chooses suitable functions and arguments and can carry out
 - **Limitation.** Simulated APIs cover a limited set of behaviors. A high score gives little evidence about handling real permissions or outages.
 - **Sources.** [Berkeley v3 methodology](https://gorilla.cs.berkeley.edu/blogs/13_bfcl_v3_multi_turn.html)
 
-**Catalog results** · [Granite 4.0 H Tiny](README.md#model-granite-4-0-h-tiny)
+**Catalog results** · [Granite 4.0 H Tiny](models/granite-4-0-h-tiny.md)
 
 <a name="benchmark-deepswe-1-1"></a>
 
@@ -59,7 +59,7 @@ Tests whether an agent can complete long, multi-step engineering changes in an e
 - **Limitation.** Harness, reasoning budget, and task verifiers influence the pass rate. Match them when comparing scores labeled 1.1 or v1.1.
 - **Sources.** [Version 1.1 grading methodology](https://deepswe.datacurve.ai/blog/deepswe-v1-1)
 
-**Catalog results** · [DeepSeek V4.1 Flash (1017)](README.md#model-deepseek-v4-1-flash-1017) · [GPT-6 Luna](README.md#model-openai-gpt-6-luna)
+**Catalog results** · [DeepSeek V4.1 Flash (1017)](models/deepseek-v4-1-flash-1017.md) · [GPT-6 Luna](models/openai-gpt-6-luna.md)
 
 <a name="benchmark-frontiercode-2-0"></a>
 
@@ -72,7 +72,7 @@ Tests whether a coding agent can produce a change an open-source maintainer woul
 - **Limitation.** Private tasks limit independent reproduction. Harness, reasoning effort, and grading revisions matter.
 - **Sources.** [Cognition methodology](https://cognition.com/blog/frontier-code-2.0)
 
-**Catalog results** · [Claude Fable 5.2](README.md#model-anthropic-claude-fable-5-2)
+**Catalog results** · [Claude Fable 5.2](models/anthropic-claude-fable-5-2.md)
 
 <a name="benchmark-humaneval"></a>
 
@@ -85,7 +85,7 @@ Tests whether a model can implement a short Python function from its signature a
 - **Limitation.** The small isolated functions omit repository context. Limited tests can accept an incorrect implementation, and changing k changes the score.
 - **Sources.** [Original evaluation paper](https://openai.com/index/evaluating-large-language-models-trained-on-code/)
 
-**Catalog results** · [Llama 3.3 70B Instruct](README.md#model-meta-llama-llama-3-3-70b-instruct) · [Qwen2.5 7B Instruct](README.md#model-qwen-qwen2-5-7b-instruct) · [Qwen2.5 Coder 7B Instruct](README.md#model-qwen-qwen2-5-coder-7b-instruct)
+**Catalog results** · [Llama 3.3 70B Instruct](models/meta-llama-llama-3-3-70b-instruct.md) · [Qwen2.5 7B Instruct](models/qwen-qwen2-5-7b-instruct.md) · [Qwen2.5 Coder 7B Instruct](models/qwen-qwen2-5-coder-7b-instruct.md)
 
 <a name="benchmark-humaneval-plus"></a>
 
@@ -98,7 +98,7 @@ Tests the same Python functions as HumanEval with EvalPlus’s expanded test inp
 - **Limitation.** The tasks still cover small functions. Match the benchmark variant and sample count when comparing scores.
 - **Sources.** [EvalPlus project](https://github.com/evalplus/evalplus)
 
-**Catalog results** · [Qwen2.5 Coder 7B Instruct](README.md#model-qwen-qwen2-5-coder-7b-instruct)
+**Catalog results** · [Qwen2.5 Coder 7B Instruct](models/qwen-qwen2-5-coder-7b-instruct.md)
 
 <a name="benchmark-livecodebench-v6"></a>
 
@@ -111,7 +111,7 @@ Tests code generation on dated competitive-programming problems from the v6 rele
 - **Limitation.** Contest problems cover a limited part of engineering. A v6 label alone leaves the evaluation window and sampling settings unclear.
 - **Sources.** [Versioned benchmark and harness](https://github.com/LiveCodeBench/LiveCodeBench#dataset-versions)
 
-**Catalog results** · [Gemma 4 12B IT](README.md#model-google-gemma-4-12b-it) · [Gemma 4 E2B IT](README.md#model-google-gemma-4-e2b-it)
+**Catalog results** · [Gemma 4 12B IT](models/google-gemma-4-12b-it.md) · [Gemma 4 E2B IT](models/google-gemma-4-e2b-it.md)
 
 <a name="benchmark-swe-bench-multilingual"></a>
 
@@ -124,7 +124,7 @@ Tests issue resolution across nine programming languages in 42 repositories.
 - **Limitation.** An aggregate can hide failures in the programming language or build system your team uses.
 - **Sources.** [Multilingual dataset](https://www.swebench.com/multilingual)
 
-**Catalog results** · [Devstral Small 2 (24B Instruct 2512)](README.md#model-devstral-small-2)
+**Catalog results** · [Devstral Small 2 (24B Instruct 2512)](models/devstral-small-2.md)
 
 <a name="benchmark-swe-bench-pro-public"></a>
 
@@ -137,7 +137,7 @@ Tests repository-level fixes and features on the public split of Scale’s SWE-b
 - **Limitation.** Public and commercial splits use different tasks. Check the suite revision and harness before comparing pass rates.
 - **Sources.** [Scale public benchmark](https://labs.scale.com/leaderboard/swe_bench_pro?tab=public)
 
-**Catalog results** · [GPT-5.4 mini](README.md#model-openai-gpt-5-4-mini)
+**Catalog results** · [GPT-5.4 mini](models/openai-gpt-5-4-mini.md)
 
 <a name="benchmark-swe-bench-verified"></a>
 
@@ -150,7 +150,7 @@ Tests an agent’s ability to resolve real issues in Python repositories on a 50
 - **Limitation.** The public Python tasks represent a narrow slice of engineering. Agent tools and budgets affect resolution rates.
 - **Sources.** [Verified dataset](https://www.swebench.com/verified)
 
-**Catalog results** · [Devstral Small 2 (24B Instruct 2512)](README.md#model-devstral-small-2)
+**Catalog results** · [Devstral Small 2 (24B Instruct 2512)](models/devstral-small-2.md)
 
 <a name="benchmark-terminal-bench-2-1"></a>
 
@@ -163,7 +163,7 @@ Tests whether an agent can finish multi-step tasks in a terminal environment.
 - **Limitation.** Tool access and time limits matter. Use the same task and verifier versions when comparing agents.
 - **Sources.** [Version 2.1 release notes](https://www.tbench.ai/news/terminal-bench-2-1)
 
-**Catalog results** · [DeepSeek V4 Pro (0813)](README.md#model-deepseek-v4-pro-0813)
+**Catalog results** · [DeepSeek V4 Pro (0813)](models/deepseek-v4-pro-0813.md)
 
 <a name="benchmark-terminal-bench-4-1"></a>
 
@@ -176,7 +176,7 @@ Tests agent performance on the 4-series terminal tasks using revised task verifi
 - **Limitation.** The 2.1 task set differs. Even for a prior 4.0 run, the saved artifacts may be insufficient to regrade the result.
 - **Sources.** [Version 4.1 release notes](https://www.tbench.ai/news/terminal-bench-4-1)
 
-**Catalog results** · [GPT-6.3 Astra](README.md#model-openai-gpt-6-3-astra)
+**Catalog results** · [GPT-6.3 Astra](models/openai-gpt-6-3-astra.md)
 
 [Back to benchmark index](#find-a-benchmark)
 
@@ -195,7 +195,7 @@ Tests a model’s ability to interpret specialized charts used by professionals 
 - **Limitation.** The set is small and tool access can change results. Check whether the scored run used visual tools.
 - **Sources.** [Benchmark paper](https://arxiv.org/abs/2608.10677)
 
-**Catalog results** · [Claude Opus 5.5](README.md#model-anthropic-claude-opus-5-5)
+**Catalog results** · [Claude Opus 5.5](models/anthropic-claude-opus-5-5.md)
 
 <a name="benchmark-chartqa"></a>
 
@@ -208,7 +208,7 @@ Tests questions that require reading chart values, comparing categories, or perf
 - **Limitation.** The tolerance can hide costly numerical errors. The mix of human-written and automatically generated questions affects the result.
 - **Sources.** [ChartQA paper](https://aclanthology.org/2022.findings-acl.177/)
 
-**Catalog results** · [Command A Vision (July 2025)](README.md#model-cohere-command-a-vision-07-2025)
+**Catalog results** · [Command A Vision (July 2025)](models/cohere-command-a-vision-07-2025.md)
 
 <a name="benchmark-charxiv-reasoning"></a>
 
@@ -221,7 +221,7 @@ Tests questions that require combining information across elements of a scientif
 - **Limitation.** The results depend on the grading setup and the scientific figure mix. The separate descriptive split tests different skills.
 - **Sources.** [CharXiv benchmark](https://charxiv.github.io/)
 
-**Catalog results** · [Gemini 3.8 Flash](README.md#model-google-gemini-3-8-flash)
+**Catalog results** · [Gemini 3.8 Flash](models/google-gemini-3-8-flash.md)
 
 <a name="benchmark-docvqa"></a>
 
@@ -234,7 +234,7 @@ Tests whether a model can locate a short answer on a document page, for example 
 - **Limitation.** A one-digit error can earn partial credit even when it makes an invoice amount wrong. The single-page task gives little evidence about multi-page synthesis.
 - **Sources.** [DocVQA paper](https://arxiv.org/abs/2007.00398)
 
-**Catalog results** · [Command A Vision (July 2025)](README.md#model-cohere-command-a-vision-07-2025) · [Gemma 3 4B IT](README.md#model-google-gemma-3-4b-it)
+**Catalog results** · [Command A Vision (July 2025)](models/cohere-command-a-vision-07-2025.md) · [Gemma 3 4B IT](models/google-gemma-3-4b-it.md)
 
 <a name="benchmark-mm-mtbench"></a>
 
@@ -247,7 +247,7 @@ Tests open-ended, multi-turn conversations about images, including follow-up ins
 - **Limitation.** The judge, reference responses, and conversation history can influence ratings.
 - **Sources.** [Evaluation dataset](https://huggingface.co/datasets/mistralai/MM-MT-Bench) · [Scoring protocol](https://arxiv.org/html/2410.07073v2)
 
-**Catalog results** · [Ministral 3 8B Instruct](README.md#model-ministral-3-8b-instruct)
+**Catalog results** · [Ministral 3 8B Instruct](models/ministral-3-8b-instruct.md)
 
 <a name="benchmark-mmlongbench-doc"></a>
 
@@ -260,7 +260,7 @@ Tests whether a model can answer questions from text, charts, tables, or layouts
 - **Limitation.** Page preprocessing and answer extraction affect results. Compare the Qwen figure only with scores known to use the same aggregation.
 - **Sources.** [Benchmark paper](https://arxiv.org/html/2407.01523) · [Qwen release table](https://huggingface.co/Qwen/Qwen3.5-9B)
 
-**Catalog results** · [Qwen3.5 9B](README.md#model-qwen-qwen3-5-9b)
+**Catalog results** · [Qwen3.5 9B](models/qwen-qwen3-5-9b.md)
 
 <a name="benchmark-mmmu-pro"></a>
 
@@ -273,7 +273,7 @@ Tests college-level subject questions that require visual evidence across many a
 - **Limitation.** Answer choices still permit guessing. Match the input format, choice set, and prompting method before comparing scores.
 - **Sources.** [Benchmark paper](https://arxiv.org/abs/2409.02813)
 
-**Catalog results** · [Gemma 4 12B IT](README.md#model-google-gemma-4-12b-it) · [Gemma 4 E2B IT](README.md#model-google-gemma-4-e2b-it) · [Qwen3.5 9B](README.md#model-qwen-qwen3-5-9b)
+**Catalog results** · [Gemma 4 12B IT](models/google-gemma-4-12b-it.md) · [Gemma 4 E2B IT](models/google-gemma-4-e2b-it.md) · [Qwen3.5 9B](models/qwen-qwen3-5-9b.md)
 
 [Back to benchmark index](#find-a-benchmark)
 
@@ -292,7 +292,7 @@ Tests multi-step mathematical problem solving using the 2025 American Invitation
 - **Limitation.** The annual set is small. A correct integer earns credit even when the explanation is wrong, and tool use can change the score.
 - **Sources.** [Competition organizer](https://maa.org/news/aime-thresholds-are-available/) · [Example scoring setup](https://arxiv.org/html/2508.10925v1)
 
-**Catalog results** · [Phi-4-reasoning-plus](README.md#model-phi-4-reasoning-plus) · [gpt-oss-120b](README.md#model-openai-gpt-oss-120b) · [gpt-oss-20b](README.md#model-openai-gpt-oss-20b)
+**Catalog results** · [Phi-4-reasoning-plus](models/phi-4-reasoning-plus.md) · [gpt-oss-120b](models/openai-gpt-oss-120b.md) · [gpt-oss-20b](models/openai-gpt-oss-20b.md)
 
 <a name="benchmark-gpqa-diamond"></a>
 
@@ -305,7 +305,7 @@ Tests specialist science reasoning on 198 selected graduate-level biology, chemi
 - **Limitation.** The small set and multiple-choice format allow chance successes and give little evidence of experimental reasoning.
 - **Sources.** [Benchmark paper](https://arxiv.org/html/2311.12022v1)
 
-**Catalog results** · [Phi-4-reasoning-plus](README.md#model-phi-4-reasoning-plus)
+**Catalog results** · [Phi-4-reasoning-plus](models/phi-4-reasoning-plus.md)
 
 <a name="benchmark-hle"></a>
 
@@ -318,7 +318,7 @@ Tests whether a model can answer expert-written questions across academic fields
 - **Limitation.** Text-only and multimodal subsets, tool access, and dataset revisions can change the result.
 - **Sources.** [Project and dataset](https://www.lastexam.ai/)
 
-**Catalog results** · [DeepSeek V4 Pro (0813)](README.md#model-deepseek-v4-pro-0813) · [DeepSeek V4.1 Flash (1017)](README.md#model-deepseek-v4-1-flash-1017)
+**Catalog results** · [DeepSeek V4 Pro (0813)](models/deepseek-v4-pro-0813.md) · [DeepSeek V4.1 Flash (1017)](models/deepseek-v4-1-flash-1017.md)
 
 <a name="benchmark-math-maj-1"></a>
 
@@ -331,7 +331,7 @@ Tests solutions to competition mathematics problems with a reference final answe
 - **Limitation.** A final-answer grade gives no partial credit for useful reasoning. The release table gives limited detail on its split and grader.
 - **Sources.** [MATH dataset paper](https://arxiv.org/abs/2103.03874) · [Ministral scoring table](https://huggingface.co/mistralai/Ministral-3-8B-Instruct-2512)
 
-**Catalog results** · [Ministral 3 8B Instruct](README.md#model-ministral-3-8b-instruct)
+**Catalog results** · [Ministral 3 8B Instruct](models/ministral-3-8b-instruct.md)
 
 <a name="benchmark-mmlu-pro"></a>
 
@@ -344,7 +344,7 @@ Tests academic knowledge and reasoning across 14 subjects using multiple-choice 
 - **Limitation.** Averages can hide a weak subject. Prompting, examples, and subject weighting affect comparisons.
 - **Sources.** [Benchmark paper](https://arxiv.org/abs/2406.01574)
 
-**Catalog results** · [Command A (March 2025)](README.md#model-cohere-command-a-03-2025) · [Granite 4.0 H Tiny](README.md#model-granite-4-0-h-tiny)
+**Catalog results** · [Command A (March 2025)](models/cohere-command-a-03-2025.md) · [Granite 4.0 H Tiny](models/granite-4-0-h-tiny.md)
 
 [Back to benchmark index](#find-a-benchmark)
 
@@ -363,7 +363,7 @@ Tests questions that require combining evidence from across long documents.
 - **Limitation.** The document mix, context length, matcher, and benchmark revision limit transfer to a different workload.
 - **Sources.** [Benchmark methodology](https://artificialanalysis.ai/evaluations/artificial-analysis-long-context-reasoning)
 
-**Catalog results** · [Mistral Small 4](README.md#model-mistral-small-4)
+**Catalog results** · [Mistral Small 4](models/mistral-small-4.md)
 
 <a name="benchmark-graphwalks"></a>
 
@@ -376,7 +376,7 @@ Tests whether a model can follow chains of relationships in a long prompt descri
 - **Limitation.** F1 can reward an incomplete set. Graphs of synthetic identifiers give limited evidence about reading long natural-language documents.
 - **Sources.** [GraphWalks dataset](https://huggingface.co/datasets/openai/graphwalks) · [Google scoring setup](https://deepmind.google/models/model-cards/gemini-4-neon/)
 
-**Catalog results** · [Gemini 4 Neon](README.md#model-google-gemini-4-neon)
+**Catalog results** · [Gemini 4 Neon](models/google-gemini-4-neon.md)
 
 <a name="benchmark-ifeval"></a>
 
@@ -389,7 +389,7 @@ Tests whether a response follows checkable instructions such as including a requ
 - **Limitation.** A response can satisfy every constraint and still contain false or irrelevant information.
 - **Sources.** [Benchmark paper](https://arxiv.org/abs/2311.07911) · [Meta evaluation table](https://huggingface.co/meta-llama/Llama-3.2-3B-Instruct)
 
-**Catalog results** · [Llama 3.2 3B Instruct](README.md#model-meta-llama-llama-3-2-3b-instruct)
+**Catalog results** · [Llama 3.2 3B Instruct](models/meta-llama-llama-3-2-3b-instruct.md)
 
 <a name="benchmark-mgsm"></a>
 
@@ -402,7 +402,7 @@ Tests multilingual mathematical reasoning on the same grade-school word problems
 - **Limitation.** Averages hide language gaps. Hungarian is outside the set, and solving word problems gives little evidence about extracting facts from Hungarian journals.
 - **Sources.** [Dataset and languages](https://github.com/google-research/url-nlp/tree/main/mgsm)
 
-**Catalog results** · [Llama 3.3 70B Instruct](README.md#model-meta-llama-llama-3-3-70b-instruct)
+**Catalog results** · [Llama 3.3 70B Instruct](models/meta-llama-llama-3-3-70b-instruct.md)
 
 [Back to benchmark index](#find-a-benchmark)
 
@@ -421,7 +421,7 @@ Tests whether a model can build a usable interactive 3D scene from a written bri
 - **Limitation.** Ratings depend on voter preferences and the pool of opponents. Elo cannot be read as a percentage of tasks completed.
 - **Sources.** [AA-3D methodology](https://artificialanalysis.ai/methodology/aa-3d)
 
-**Catalog results** · [GPT-6.2 Sol](README.md#model-openai-gpt-6-2-sol)
+**Catalog results** · [GPT-6.2 Sol](models/openai-gpt-6-2-sol.md)
 
 <a name="benchmark-finworkbench-finch"></a>
 
@@ -434,7 +434,7 @@ Tests finance and accounting workflows that require producing or editing deliver
 - **Limitation.** Tool access and the judge influence the pass rate. The model announcement gives limited detail about those settings.
 - **Sources.** [Benchmark paper](https://arxiv.org/abs/2512.13168) · [Evaluation harness](https://github.com/FinWorkBench/Finch)
 
-**Catalog results** · [Mistral Large 4](README.md#model-mistral-large-4)
+**Catalog results** · [Mistral Large 4](models/mistral-large-4.md)
 
 <a name="benchmark-hubspot-crm"></a>
 
@@ -447,7 +447,7 @@ Tests CRM tasks in simulated HubSpot portals, including deal reporting and ident
 - **Limitation.** The customer’s task mix, sample size, and rubric are undisclosed. Transfer to another CRM requires a local test.
 - **Sources.** [HubSpot’s account in the release notes](https://www.anthropic.com/claude/haiku)
 
-**Catalog results** · [Claude Haiku 5.5](README.md#model-anthropic-claude-haiku-5-5)
+**Catalog results** · [Claude Haiku 5.5](models/anthropic-claude-haiku-5-5.md)
 
 <a name="benchmark-unity-editor-coding"></a>
 
@@ -460,7 +460,7 @@ Tests whether an agent can complete multi-step changes in a Unity project.
 - **Limitation.** This is a customer evaluation. The published account omits the task set and gives limited detail for independent reproduction.
 - **Sources.** [Unity’s account in the release notes](https://www.anthropic.com/claude/sonnet)
 
-**Catalog results** · [Claude Sonnet 5.5](README.md#model-anthropic-claude-sonnet-5-5)
+**Catalog results** · [Claude Sonnet 5.5](models/anthropic-claude-sonnet-5-5.md)
 
 [Back to benchmark index](#find-a-benchmark)
 
